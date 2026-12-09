@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Crowd Shooter 3D</title>
+    <!-- Tailwind CSS for crisp hyper-casual UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 for 3D rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Fredoka One / Lilita One style rounded bold game typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            box-sizing: border-box;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #3b82f6;
+            font-family: 'Lilita One', 'Nunito', sans-serif;
+            touch-action: none;
+        }
+        #game-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+        }
+        .text-stroke {
+            -webkit-text-stroke: 1.5px #1e293b;
+            text-shadow: 0 3px 0 #1e293b;
+        }
+        .text-stroke-sm {
+            -webkit-text-stroke: 1px #1e293b;
+            text-shadow: 0 2px 0 #1e293b;
+        }
+        .text-stroke-lg {
+            -webkit-text-stroke: 2.5px #0f172a;
+            text-shadow: 0 5px 0 #0f172a;
+        }
+        .card-shadow {
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), 0 10px 20px rgba(0, 0, 0, 0.25);
+        }
+        .card-shadow:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+        }
+        @keyframes pulseScale {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.07); }
+        }
+        .animate-pulse-scale {
+            animation: pulseScale 1.4s infinite ease-in-out;
+        }
+        @keyframes floatBounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatBounce 1.8s infinite ease-in-out;
+        }
+        .ribbon-banner {
+            position: relative;
+            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+            border: 4px solid #1e3a8a;
+            box-shadow: 0 8px 0 #1e3a8a, 0 15px 25px rgba(0,0,0,0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D WebGL Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- UI Overlay Layer -->
+    <div id="ui-layer" class="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between">
+        
+        <!-- TOP HUD -->
+        <div class="w-full pt-3 px-4 flex items-start justify-between relative">
+            <!-- Left: Audio Toggle & Weapon Badge -->
+            <div class="flex flex-col gap-2 pointer-events-auto">
+                <button id="btn-sound" class="w-11 h-11 rounded-2xl bg-slate-800/80 border-2 border-slate-600 text-white flex items-center justify-center shadow-lg active:scale-95 transition">
+                    <svg id="icon-sound-on" class="w-6 h-6 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                    <svg id="icon-sound-off" class="w-6 h-6 text-slate-400 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+                </button>
+                <div id="weapon-indicator" class="hidden px-2.5 py-1 rounded-xl bg-amber-500/90 border-2 border-white text-white text-xs tracking-wider shadow text-stroke-sm">
+                    PISTOL
+                </div>
+            </div>
+
+            <!-- Center: Level Pill & End Boss Bar -->
+            <div class="flex flex-col items-center gap-2">
+                <div class="px-6 py-1.5 rounded-full bg-slate-900/90 border-2 border-slate-600 shadow-lg">
+                    <span id="hud-level" class="text-white text-xl sm:text-2xl tracking-wide text-stroke-sm">LEVEL 1</span>
+                </div>
+                
+                <!-- End Goal Progress / Boss Health Bar -->
+                <div id="boss-bar-container" class="hidden w-56 sm:w-72 flex flex-col items-center">
+                    <div class="w-full h-7 bg-slate-900 rounded-xl border-2 border-slate-950 p-1 shadow-xl relative overflow-hidden">
+                        <div id="boss-bar-fill" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-purple-600 rounded-lg transition-all duration-100" style="width: 100%;"></div>
+                        <span id="boss-bar-text" class="absolute inset-0 flex items-center justify-center text-white text-sm tracking-wider text-stroke-sm">BOSS LVL 1</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Coins Counter -->
+            <div class="flex items-center gap-1.5 bg-slate-900/85 border-2 border-amber-400/80 px-3 py-1.5 rounded-full shadow-lg">
+                <div class="w-6 h-6 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 border-2 border-amber-700 flex items-center justify-center text-amber-900 text-xs font-black shadow-inner">$</div>
+                <span id="hud-coins" class="text-white text-lg sm:text-xl tracking-wide text-stroke-sm">500</span>
+            </div>
+        </div>
+
+        <!-- LIVE SQUAD COUNTER BADGE (During Gameplay) -->
+        <div id="gameplay-hud" class="hidden w-full flex justify-center mt-2">
+            <div class="px-4 py-1 rounded-full bg-blue-600/90 border-2 border-white shadow-md flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-cyan-300 inline-block"></span>
+                <span id="hud-squad-count" class="text-white text-lg text-stroke-sm">3</span>
+            </div>
+        </div>
+
+        <!-- START / LOBBY OVERLAY -->
+        <div id="lobby-overlay" class="flex-1 flex flex-col justify-between pb-5 px-3 sm:px-6">
+            
+            <!-- Middle Area: Skin Card on Left, Minecart Collect on Right, Tap to Continue -->
+            <div class="relative flex-1 flex flex-col items-center justify-center">
+                
+                <!-- Left Side: SKIN Button -->
+                <button id="btn-skin" class="pointer-events-auto absolute left-1 sm:left-4 top-1/2 -translate-y-1/2 w-24 sm:w-28 rounded-2xl bg-gradient-to-b from-fuchsia-500 to-purple-700 border-4 border-white p-1.5 card-shadow flex flex-col items-center transition">
+                    <span class="text-white text-base sm:text-lg tracking-wider text-stroke-sm">SKIN</span>
+                    <div id="skin-preview-box" class="w-full h-20 sm:h-24 rounded-xl bg-purple-900/60 my-1 flex items-center justify-center relative overflow-hidden">
+                        <svg id="skin-svg" class="w-16 h-16 drop-shadow-md" viewBox="0 0 64 64">
+                            <circle id="svg-skin-head" cx="32" cy="18" r="11" fill="#38bdf8" stroke="#0f172a" stroke-width="2.5"/>
+                            <path id="svg-skin-helmet" d="M20 16 Q32 6 44 16 Z" fill="#0284c7" stroke="#0f172a" stroke-width="2.5"/>
+                            <rect id="svg-skin-body" x="22" y="30" width="20" height="18" rx="6" fill="#38bdf8" stroke="#0f172a" stroke-width="2.5"/>
+                            <rect x="36" y="33" width="18" height="7" rx="2" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="w-full py-1 rounded-lg bg-white text-purple-700 text-xs font-black flex items-center justify-center gap-1">
+                        <span id="skin-name-label">BLUE</span>
+                    </div>
+                </button>
+
+                <!-- Right Side: Idle Minecart Reward Bubble -->
+                <button id="btn-minecart" class="pointer-events-auto absolute right-1 sm:right-4 top-1/3 w-24 sm:w-28 rounded-2xl bg-white border-4 border-amber-400 p-2 card-shadow flex flex-col items-center animate-float">
+                    <div class="flex items-center gap-1">
+                        <span id="minecart-reward-text" class="text-amber-500 text-lg sm:text-xl text-stroke-sm">+94</span>
+                        <div class="w-5 h-5 rounded-full bg-amber-400 border-2 border-amber-700 flex items-center justify-center text-[10px] text-amber-900 font-black">$</div>
+                    </div>
+                    <span class="text-[11px] text-slate-600 uppercase tracking-tight">CLAIM MINE</span>
+                </button>
+
+                <!-- Tap to Start Trigger Area -->
+                <div id="tap-start-zone" class="pointer-events-auto w-full h-56 flex items-end justify-center pb-4 cursor-pointer">
+                    <div class="animate-pulse-scale text-center bg-white/25 backdrop-blur-[2px] px-6 py-3 rounded-3xl border-2 border-white/60 shadow-lg">
+                        <p class="text-slate-900 text-2xl sm:text-3xl tracking-wider drop-shadow-[0_2px_0_rgba(255,255,255,0.9)]">
+                            TAP TO START
+                        </p>
+                        <p class="text-slate-800 text-xs sm:text-sm tracking-widest mt-1">DRAG LEFT & RIGHT TO STEER</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom 3 Upgrade Cards: UNIT, DMG, COIN -->
+            <div class="w-full max-w-md mx-auto grid grid-cols-3 gap-2.5 sm:gap-3 pointer-events-auto">
+                
+                <!-- Card 1: UNIT Lv.X -->
+                <button id="upgrade-unit" class="rounded-2xl bg-gradient-to-b from-blue-400 to-blue-600 border-4 border-white p-1.5 card-shadow flex flex-col items-center transition relative">
+                    <span id="unit-lv-text" class="text-slate-900 text-sm sm:text-base tracking-tight font-black">UNIT Lv.1</span>
+                    <div class="w-full h-20 sm:h-24 rounded-xl bg-blue-800/50 my-1 flex items-center justify-center relative">
+                        <span class="absolute top-1 left-1.5 text-yellow-300 text-sm text-stroke-sm">+1</span>
+                        <svg class="w-14 h-14" viewBox="0 0 64 64">
+                            <circle cx="32" cy="18" r="10" fill="#60a5fa" stroke="#1e293b" stroke-width="2.5"/>
+                            <path d="M21 15 Q32 6 43 15 Z" fill="#2563eb" stroke="#1e293b" stroke-width="2.5"/>
+                            <rect x="22" y="29" width="20" height="18" rx="5" fill="#93c5fd" stroke="#1e293b" stroke-width="2.5"/>
+                            <rect x="14" y="32" width="14" height="7" rx="2" fill="#334155" stroke="#1e293b" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="w-full py-1 rounded-xl bg-blue-900/40 flex items-center justify-center gap-1">
+                        <span id="unit-cost-text" class="text-white text-base sm:text-lg text-stroke-sm">100</span>
+                        <span class="w-4 h-4 rounded-full bg-amber-400 border border-amber-800 inline-block"></span>
+                    </div>
+                </button>
+
+                <!-- Card 2: DMG Lv.X -->
+                <button id="upgrade-dmg" class="rounded-2xl bg-gradient-to-b from-rose-400 to-red-600 border-4 border-white p-1.5 card-shadow flex flex-col items-center transition relative">
+                    <span id="dmg-lv-text" class="text-slate-900 text-sm sm:text-base tracking-tight font-black">DMG Lv.1</span>
+                    <div class="w-full h-20 sm:h-24 rounded-xl bg-red-900/50 my-1 flex items-center justify-center relative">
+                        <span class="absolute top-1 right-1.5 text-yellow-300 text-base text-stroke-sm">+</span>
+                        <svg class="w-14 h-14" viewBox="0 0 64 64">
+                            <rect x="14" y="18" width="34" height="16" rx="4" fill="#94a3b8" stroke="#1e293b" stroke-width="2.5"/>
+                            <rect x="14" y="18" width="12" height="16" rx="2" fill="#475569" stroke="#1e293b" stroke-width="2.5"/>
+                            <rect x="32" y="34" width="11" height="16" rx="3" fill="#64748b" stroke="#1e293b" stroke-width="2.5"/>
+                        </svg>
+                    </div>
+                    <div class="w-full py-1 rounded-xl bg-red-950/40 flex items-center justify-center gap-1">
+                        <span id="dmg-cost-text" class="text-white text-base sm:text-lg text-stroke-sm">100</span>
+                        <span class="w-4 h-4 rounded-full bg-amber-400 border border-amber-800 inline-block"></span>
+                    </div>
+                </button>
+
+                <!-- Card 3: COIN Lv.X -->
+                <button id="upgrade-coin" class="rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 border-4 border-white p-1.5 card-shadow flex flex-col items-center transition relative">
+                    <span id="coin-lv-text" class="text-slate-900 text-sm sm:text-base tracking-tight font-black">COIN Lv.1</span>
+                    <div class="w-full h-20 sm:h-24 rounded-xl bg-amber-800/50 my-1 flex items-center justify-center relative">
+                        <svg class="w-14 h-14" viewBox="0 0 64 64">
+                            <circle cx="28" cy="36" r="14" fill="#facc15" stroke="#78350f" stroke-width="2.5"/>
+                            <circle cx="28" cy="36" r="9" fill="#eab308"/>
+                            <circle cx="44" cy="22" r="7" fill="#fde047" stroke="#78350f" stroke-width="2"/>
+                            <path d="M16 18 L18 22 L22 24 L18 26 L16 30 L14 26 L10 24 L14 22 Z" fill="#ffffff"/>
+                        </svg>
+                    </div>
+                    <div class="w-full py-1 rounded-xl bg-amber-900/40 flex items-center justify-center gap-1">
+                        <span id="coin-cost-text" class="text-white text-base sm:text-lg text-stroke-sm">100</span>
+                        <span class="w-4 h-4 rounded-full bg-amber-400 border border-amber-800 inline-block"></span>
+                    </div>
+                </button>
+
+            </div>
+        </div>
+
+        <!-- VICTORY OVERLAY -->
+        <div id="victory-overlay" class="hidden fixed inset-0 z-20 bg-slate-950/60 backdrop-blur-[2px] flex flex-col items-center justify-between py-10 px-4 pointer-events-auto">
+            
+            <!-- Top Ribbon Banner -->
+            <div class="ribbon-banner px-10 py-4 rounded-3xl flex flex-col items-center mt-4 animate-float">
+                <h1 class="text-white text-4xl sm:text-5xl tracking-wider text-stroke-lg">VICTORY</h1>
+                <div class="flex items-center gap-2 mt-1">
+                    <span id="victory-base-coins" class="text-white text-2xl sm:text-3xl text-stroke">+450</span>
+                    <div class="w-7 h-7 rounded-full bg-amber-400 border-2 border-amber-800 flex items-center justify-center text-amber-900 font-black">$</div>
+                </div>
+            </div>
+
+            <!-- Middle Timing Multiplier Meter & Claim Bonus -->
+            <div class="w-full max-w-xs flex flex-col items-center gap-4">
+                <!-- Multiplier Bar -->
+                <div class="w-full relative pt-2 pb-5">
+                    <div class="w-full h-11 rounded-2xl border-4 border-slate-900 overflow-hidden grid grid-cols-5 shadow-xl">
+                        <div class="bg-orange-500 flex items-center justify-center text-slate-900 text-lg font-black">x2</div>
+                        <div class="bg-yellow-300 flex items-center justify-center text-slate-900 text-lg font-black">x3</div>
+                        <div class="bg-emerald-500 flex items-center justify-center text-slate-900 text-xl font-black">x5</div>
+                        <div class="bg-yellow-300 flex items-center justify-center text-slate-900 text-lg font-black">x3</div>
+                        <div class="bg-orange-500 flex items-center justify-center text-slate-900 text-lg font-black">x2</div>
+                    </div>
+                    <!-- Oscillating Pointer Triangle -->
+                    <div id="multiplier-needle" class="absolute bottom-0 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-b-[16px] border-b-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]" style="left: 50%; transform: translateX(-50%);"></div>
+                </div>
+
+                <!-- Claim Multiplier Button -->
+                <button id="btn-claim-bonus" class="w-full py-3.5 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 border-4 border-white card-shadow flex items-center justify-center gap-3">
+                    <span class="px-2 py-0.5 rounded bg-white text-amber-600 text-xs font-black">BONUS</span>
+                    <span id="victory-bonus-coins" class="text-white text-2xl sm:text-3xl text-stroke">+2250</span>
+                    <div class="w-6 h-6 rounded-full bg-amber-300 border-2 border-amber-800"></div>
+                </button>
+            </div>
+
+            <!-- Bottom Continue Button -->
+            <button id="btn-victory-continue" class="w-64 py-3.5 rounded-2xl bg-gradient-to-b from-blue-400 to-blue-600 border-4 border-white card-shadow text-white text-2xl tracking-wider text-stroke mb-4">
+                CONTINUE
+            </button>
+        </div>
+
+        <!-- FAIL OVERLAY -->
+        <div id="fail-overlay" class="hidden fixed inset-0 z-20 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center gap-6 px-4 pointer-events-auto">
+            <div class="px-10 py-5 rounded-3xl bg-gradient-to-b from-rose-500 to-red-700 border-4 border-white shadow-2xl text-center">
+                <h2 class="text-white text-4xl sm:text-5xl text-stroke-lg">DEFEATED!</h2>
+                <p id="fail-reason-text" class="text-rose-100 text-base mt-2">Upgrade your units or weapon damage!</p>
+            </div>
+            <button id="btn-retry" class="w-64 py-4 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 border-4 border-white card-shadow text-white text-2xl tracking-wider text-stroke">
+                TRY AGAIN
+            </button>
+        </div>
+
+        <!-- Floating Notification Toast -->
+        <div id="toast-msg" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-30 px-5 py-2 rounded-full bg-slate-900/90 border-2 border-amber-400 text-white text-sm tracking-wide shadow-xl">
+            Not enough coins!
+        </div>
+
+    </div>
+
+    <script>
+    /**
+     * CROWD SHOOTER 3D - Complete Hyper-Casual Runner Engine
+     * Built with Three.js r128 + Web Audio API Synthesizer
+     */
+
+    // ==========================================
+    // 1. SYNTHESIZED WEB AUDIO ENGINE
+    // ==========================================
+    class SoundFX {
+        constructor() {
+            this.ctx = null;
+            this.enabled = true;
+            this.lastShootTime = 0;
+        }
+        init() {
+            if (!this.ctx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) this.ctx = new AudioContext();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+        }
+        playTone(freq, endFreq, duration, type = 'sine', vol = 0.12) {
+            if (!this.enabled) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (endFreq !== freq) {
+                osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+            }
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+        shoot() {
+            const now = performance.now();
+            if (now - this.lastShootTime < 80) return;
+            this.lastShootTime = now;
+            this.playTone(580, 180, 0.06, 'triangle', 0.07);
+        }
+        gateUp() {
+            this.playTone(520, 880, 0.09, 'sine', 0.1);
+        }
+        gatePass() {
+            this.playTone(440, 880, 0.18, 'triangle', 0.16);
+            setTimeout(() => this.playTone(660, 1100, 0.2, 'sine', 0.16), 80);
+        }
+        hitEnemy() {
+            this.playTone(190, 70, 0.06, 'sawtooth', 0.08);
+        }
+        popUnit() {
+            this.playTone(300, 110, 0.08, 'square', 0.09);
+        }
+        coin() {
+            this.playTone(987, 1318, 0.12, 'sine', 0.15);
+        }
+        upgrade() {
+            this.playTone(400, 600, 0.1, 'triangle', 0.15);
+            setTimeout(() => this.playTone(600, 900, 0.15, 'triangle', 0.15), 90);
+        }
+        victory() {
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((n, idx) => {
+                setTimeout(() => this.playTone(n, n * 1.02, 0.25, 'triangle', 0.18), idx * 110);
+            });
+        }
+        fail() {
+            this.playTone(320, 120, 0.35, 'sawtooth', 0.16);
+        }
+    }
+    const sfx = new SoundFX();
+
+    // ==========================================
+    // 2. PERSISTENT GAME STATE & PROGRESSION
+    // ==========================================
+    const SKINS = [
+        { name: 'BLUE', body: 0x38bdf8, helmet: 0x0284c7, shirt: 0xe0f2fe, css: '#38bdf8', helmetCss: '#0284c7' },
+        { name: 'GREEN', body: 0x4ade80, helmet: 0x15803d, shirt: 0xdcfce7, css: '#4ade80', helmetCss: '#15803d' },
+        { name: 'PURPLE', body: 0xc084fc, helmet: 0x7e22ce, shirt: 0xf3e8ff, css: '#c084fc', helmetCss: '#7e22ce' },
+        { name: 'GOLD', body: 0xfacc15, helmet: 0xb45309, shirt: 0xfef9c3, css: '#facc15', helmetCss: '#b45309' }
+    ];
+
+    const state = {
+        mode: 'LOBBY', // 'LOBBY' | 'PLAYING' | 'CLIMAX' | 'VICTORY' | 'FAIL'
+        level: 1,
+        coins: 500,
+        unitLevel: 1,
+        dmgLevel: 1,
+        coinLevel: 1,
+        skinIndex: 0,
+        idleMineCoins: 94,
+        earnedLevelCoins: 0,
+        weaponType: 'PISTOL', // 'PISTOL' | 'SMG' | 'SHOTGUN' | 'PLASMA' | 'MINIGUN'
+        weaponTimer: 0,
+        screenShake: 0,
+        needlePhase: 0,
+        currentMultiplier: 5
+    };
+
+    const WEAPON_TIERS = {
+        PISTOL:  { name: 'PISTOL',  fireRate: 0.27, pellets: 1, spread: 0.3, dmgMult: 1.0,  color: 0xfacc15, size: 0.16, gunScale: 1.0 },
+        SMG:     { name: 'SMG',     fireRate: 0.16, pellets: 1, spread: 0.6, dmgMult: 0.9,  color: 0x38bdf8, size: 0.17, gunScale: 1.25 },
+        SHOTGUN: { name: 'SHOTGUN', fireRate: 0.34, pellets: 3, spread: 3.4, dmgMult: 0.85, color: 0xf97316, size: 0.18, gunScale: 1.45 },
+        PLASMA:  { name: 'PLASMA',  fireRate: 0.22, pellets: 2, spread: 1.4, dmgMult: 1.45, color: 0xc084fc, size: 0.23, gunScale: 1.7 },
+        MINIGUN: { name: 'MINIGUN', fireRate: 0.10, pellets: 3, spread: 1.8, dmgMult: 1.15, color: 0x4ade80, size: 0.20, gunScale: 2.0 }
+    };
+
+    function getUnitCost() { return Math.floor(100 * Math.pow(1.45, state.unitLevel - 1)); }
+    function getDmgCost()  { return Math.floor(100 * Math.pow(1.42, state.dmgLevel - 1)); }
+    function getCoinCost() { return Math.floor(100 * Math.pow(1.40, state.coinLevel - 1)); }
+    function getStartingUnits() { return 2 + state.unitLevel; }
+    function getPlayerDamage() { return 1 + (state.dmgLevel - 1) * 0.65; }
+    function getCoinMultiplier() { return 1 + (state.coinLevel - 1) * 0.25; }
+
+    // ==========================================
+    // 3. THREE.JS SCENE, CAMERA & LIGHTING
+    // ==========================================
+    const canvas = document.getElementById('game-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x4b89c8);
+    scene.fog = new THREE.Fog(0x4b89c8, 65, 160);
+
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 220);
+    camera.position.set(0, 14.5, 16.5);
+    camera.lookAt(0, 0, -4);
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x3b82f6, 0.78);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.85);
+    dirLight.position.set(16, 32, 18);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    dirLight.shadow.camera.near = 5;
+    dirLight.shadow.camera.far = 110;
+    const d = 28;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    scene.add(dirLight);
+
+    // Bridge & Environment Constants
+    const BRIDGE_WIDTH = 11.5;
+    const BRIDGE_HALF = BRIDGE_WIDTH / 2 - 0.7;
+    const TRACK_LENGTH = 560;
+
+    // Group containers for clean level resets
+    const envGroup = new THREE.Group();
+    const levelGroup = new THREE.Group();
+    const crowdGroup = new THREE.Group();
+    const bulletGroup = new THREE.Group();
+    const particleGroup = new THREE.Group();
+    scene.add(envGroup, levelGroup, crowdGroup, bulletGroup, particleGroup);
+
+    // ==========================================
+    // 4. ENVIRONMENT & BASE CAMP BUILDER
+    // ==========================================
+    let cloudMeshes = [];
+
+    function createLowPolyTree(x, y, z, scale = 1) {
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.22, 0.34, 1.4, 7),
+            new THREE.MeshLambertMaterial({ color: 0x78350f })
+        );
+        trunk.position.y = 0.7;
+        trunk.castShadow = true;
+
+        const foliageMat = new THREE.MeshLambertMaterial({ color: 0x16a34a });
+        const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.1, 1), foliageMat);
+        c1.position.y = 1.9;
+        c1.castShadow = true;
+
+        const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.8, 1), new THREE.MeshLambertMaterial({ color: 0x22c55e }));
+        c2.position.set(0.35, 2.5, 0.2);
+        c2.castShadow = true;
+
+        tree.add(trunk, c1, c2);
+        tree.position.set(x, y, z);
+        tree.scale.setScalar(scale);
+        return tree;
+    }
+
+    function buildEnvironment() {
+        envGroup.clear();
+        cloudMeshes = [];
+
+        // Ocean Water Plane with Layered Depth
+        const waterGeo = new THREE.PlaneGeometry(420, 720);
+        const waterMat = new THREE.MeshLambertMaterial({ color: 0x2563eb });
+        const water = new THREE.Mesh(waterGeo, waterMat);
+        water.rotation.x = -Math.PI / 2;
+        water.position.set(0, -1.8, -240);
+        envGroup.add(water);
+
+        // Decorative Fluffy 3D Clouds Floating Over the Sea
+        const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
+        for (let i = 0; i < 28; i++) {
+            const cloud = new THREE.Group();
+            const puffCount = 3 + (i % 3);
+            for (let p = 0; p < puffCount; p++) {
+                const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(1.6 + (p % 2) * 0.7, 1), cloudMat);
+                puff.position.set((p - 1) * 1.4, (p % 2) * 0.4, (p % 3) * 0.5);
+                puff.scale.set(1.3, 0.75, 1.0);
+                cloud.add(puff);
+            }
+            const side = i % 2 === 0 ? -1 : 1;
+            cloud.position.set(side * (16 + (i * 7) % 35), 4 + (i % 5) * 2.5, -15 - i * 20);
+            envGroup.add(cloud);
+            cloudMeshes.push({ mesh: cloud, speed: 0.6 + (i % 4) * 0.25 });
+        }
+
+        // Lush Green Grass Base Camp (Start Platform) with Dirt Border Rim
+        const grassGeo = new THREE.BoxGeometry(38, 2.2, 24);
+        const grassMat = new THREE.MeshLambertMaterial({ color: 0x84cc16 });
+        const grass = new THREE.Mesh(grassGeo, grassMat);
+        grass.position.set(0, -1.1, 8);
+        grass.receiveShadow = true;
+        envGroup.add(grass);
+
+        const campBorder = new THREE.Mesh(
+            new THREE.BoxGeometry(38.6, 0.5, 24.6),
+            new THREE.MeshLambertMaterial({ color: 0x65a30d })
+        );
+        campBorder.position.set(0, -0.22, 8);
+        envGroup.add(campBorder);
+
+        // Stone Bridge Road with Curb Trims
+        const roadGeo = new THREE.BoxGeometry(BRIDGE_WIDTH, 1.8, TRACK_LENGTH);
+        const roadMat = new THREE.MeshLambertMaterial({ color: 0xd1d5db });
+        const road = new THREE.Mesh(roadGeo, roadMat);
+        road.position.set(0, -0.9, -TRACK_LENGTH / 2 - 3.5);
+        road.receiveShadow = true;
+        envGroup.add(road);
+
+        // Side Road Curbs
+        const curbMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+        const curbL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, TRACK_LENGTH), curbMat);
+        curbL.position.set(-BRIDGE_WIDTH / 2 + 0.22, 0.06, -TRACK_LENGTH / 2 - 3.5);
+        const curbR = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, TRACK_LENGTH), curbMat);
+        curbR.position.set(BRIDGE_WIDTH / 2 - 0.22, 0.06, -TRACK_LENGTH / 2 - 3.5);
+        envGroup.add(curbL, curbR);
+
+        // White Dashed Center Line
+        const dashGeo = new THREE.PlaneGeometry(0.34, 1.9);
+        const dashMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        for (let z = -6; z > -TRACK_LENGTH; z -= 4.2) {
+            const dash = new THREE.Mesh(dashGeo, dashMat);
+            dash.rotation.x = -Math.PI / 2;
+            dash.position.set(0, 0.02, z);
+            envGroup.add(dash);
+        }
+
+        // Left & Right Stone Battlements / Walls + Glowing Golden Torch Pillars
+        const wallMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+        const capMat = new THREE.MeshLambertMaterial({ color: 0x64748b });
+        const pillarGeo = new THREE.BoxGeometry(1.15, 1.25, 2.2);
+        const pillarCapGeo = new THREE.BoxGeometry(1.3, 0.22, 2.35);
+        const railGeo = new THREE.BoxGeometry(0.75, 0.78, TRACK_LENGTH);
+
+        const leftRail = new THREE.Mesh(railGeo, wallMat);
+        leftRail.position.set(-BRIDGE_WIDTH / 2 - 0.25, 0.35, -TRACK_LENGTH / 2 - 3.5);
+        leftRail.castShadow = true;
+        leftRail.receiveShadow = true;
+        envGroup.add(leftRail);
+
+        const rightRail = new THREE.Mesh(railGeo, wallMat);
+        rightRail.position.set(BRIDGE_WIDTH / 2 + 0.25, 0.35, -TRACK_LENGTH / 2 - 3.5);
+        rightRail.castShadow = true;
+        rightRail.receiveShadow = true;
+        envGroup.add(rightRail);
+
+        const torchFlameMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+        let pillarIdx = 0;
+        for (let z = -5; z > -TRACK_LENGTH; z -= 6.5) {
+            [-1, 1].forEach(side => {
+                const px = side * (BRIDGE_WIDTH / 2 + 0.25);
+                const p = new THREE.Mesh(pillarGeo, wallMat);
+                p.position.set(px, 0.58, z);
+                p.castShadow = true;
+
+                const cap = new THREE.Mesh(pillarCapGeo, capMat);
+                cap.position.set(px, 1.25, z);
+                envGroup.add(p, cap);
+
+                // Every 4th pillar gets a glowing 3D brazier beacon
+                if (pillarIdx % 4 === 0) {
+                    const flame = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), torchFlameMat);
+                    flame.position.set(px, 1.58, z);
+                    envGroup.add(flame);
+                }
+            });
+            pillarIdx++;
+        }
+
+        // Base Camp Props:
+        // 1. Military Tent + Blue Flag + Sandbags
+        const tentGeo = new THREE.CylinderGeometry(1.55, 1.55, 2.9, 8, 1, false, 0, Math.PI);
+        const tentMat = new THREE.MeshLambertMaterial({ color: 0x4d7c0f });
+        const tent = new THREE.Mesh(tentGeo, tentMat);
+        tent.rotation.z = Math.PI / 2;
+        tent.rotation.y = Math.PI / 2;
+        tent.position.set(-4.8, 0, 3.2);
+        tent.castShadow = true;
+        envGroup.add(tent);
+
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.8), new THREE.MeshLambertMaterial({ color: 0x78350f }));
+        pole.position.set(-4.8, 1.4, 1.9);
+        const blueFlag = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.58, 0.08), new THREE.MeshLambertMaterial({ color: 0x3b82f6 }));
+        blueFlag.position.set(-4.3, 2.35, 1.9);
+        envGroup.add(pole, blueFlag);
+
+        // 2. Red Watchtower with Flag & Ladder Detail
+        const towerBase = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.9, 2.2), new THREE.MeshLambertMaterial({ color: 0xb91c1c }));
+        towerBase.position.set(-1.6, 1.45, -0.8);
+        towerBase.castShadow = true;
+        const towerDeck = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.25, 2.5), new THREE.MeshLambertMaterial({ color: 0x7f1d1d }));
+        towerDeck.position.set(-1.6, 2.95, -0.8);
+        const towerRoof = new THREE.Mesh(new THREE.ConeGeometry(1.85, 1.55, 4), new THREE.MeshLambertMaterial({ color: 0xdc2626 }));
+        towerRoof.rotation.y = Math.PI / 4;
+        towerRoof.position.set(-1.6, 3.8, -0.8);
+        towerRoof.castShadow = true;
+        const towerPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.1), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+        towerPole.position.set(-1.6, 4.9, -0.8);
+        const towerFlag = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.45, 0.06), new THREE.MeshLambertMaterial({ color: 0xef4444 }));
+        towerFlag.position.set(-1.22, 5.15, -0.8);
+        envGroup.add(towerBase, towerDeck, towerRoof, towerPole, towerFlag);
+
+        // 3. Bullseye Shooting Target Dummy next to Watchtower
+        const targetGroup = new THREE.Group();
+        const stand = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.4, 0.25), new THREE.MeshLambertMaterial({ color: 0x78350f }));
+        stand.position.y = 0.7;
+        const ringOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.16, 16), new THREE.MeshLambertMaterial({ color: 0xef4444 }));
+        ringOuter.rotation.x = Math.PI / 2;
+        ringOuter.position.set(0, 1.25, 0.08);
+        const ringMid = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.18, 16), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+        ringMid.rotation.x = Math.PI / 2;
+        ringMid.position.set(0, 1.25, 0.09);
+        const ringCore = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.2, 16), new THREE.MeshLambertMaterial({ color: 0xef4444 }));
+        ringCore.rotation.x = Math.PI / 2;
+        ringCore.position.set(0, 1.25, 0.1);
+        targetGroup.add(stand, ringOuter, ringMid, ringCore);
+        targetGroup.position.set(1.4, 0, -0.2);
+        targetGroup.rotation.y = -0.25;
+        envGroup.add(targetGroup);
+
+        // 4. Gold Minecart on Wooden Railway Tracks (Right)
+        const trackGroup = new THREE.Group();
+        const railSteelMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
+        const woodSleeperMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
+        for (let t = -1.6; t <= 1.6; t += 0.55) {
+            const sleeper = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.12, 0.22), woodSleeperMat);
+            sleeper.position.set(0, 0.06, t);
+            trackGroup.add(sleeper);
+        }
+        const rLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 3.6), railSteelMat);
+        rLeft.position.set(-0.55, 0.16, 0);
+        const rRight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 3.6), railSteelMat);
+        rRight.position.set(0.55, 0.16, 0);
+        trackGroup.add(rLeft, rRight);
+
+        const cartBody = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.95, 1.95), new THREE.MeshLambertMaterial({ color: 0x64748b }));
+        cartBody.position.set(0, 0.72, 0);
+        cartBody.castShadow = true;
+        const goldPile = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75, 1), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+        goldPile.scale.set(1, 0.55, 1.2);
+        goldPile.position.set(0, 1.22, 0);
+        trackGroup.add(cartBody, goldPile);
+
+        const wheelGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.16, 10);
+        const wheelMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+        [[-0.65, -0.6], [0.65, -0.6], [-0.65, 0.6], [0.65, 0.6]].forEach(([wx, wz]) => {
+            const wheel = new THREE.Mesh(wheelGeo, wheelMat);
+            wheel.rotation.z = Math.PI / 2;
+            wheel.position.set(wx, 0.3, wz);
+            trackGroup.add(wheel);
+        });
+        trackGroup.position.set(4.5, 0, 2.8);
+        trackGroup.rotation.y = -0.35;
+        envGroup.add(trackGroup);
+
+        // 5. Lush 3D Trees Around Base Camp
+        envGroup.add(createLowPolyTree(-7.6, 0, 1.2, 1.15));
+        envGroup.add(createLowPolyTree(-8.4, 0, 6.5, 0.9));
+        envGroup.add(createLowPolyTree(7.8, 0, 0.5, 1.1));
+        envGroup.add(createLowPolyTree(8.5, 0, 6.2, 1.25));
+    }
+
+    // ==========================================
+    // 5. 3D TEXTURE & CHARACTER GENERATORS
+    // ==========================================
+    function createLabelTexture(text, bgColor = null, textColor = '#ffffff') {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 128;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+
+        if (bgColor) {
+            ctx.fillStyle = bgColor;
+            ctx.beginPath();
+            if (ctx.roundRect) {
+                ctx.roundRect(16, 16, 224, 96, 24);
+            } else {
+                ctx.rect(16, 16, 224, 96);
+            }
+            ctx.fill();
+        }
+
+        ctx.font = '900 68px "Lilita One", "Arial Black", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = '#0f172a';
+        ctx.strokeText(text, 128, 68);
+        ctx.fillStyle = textColor;
+        ctx.fillText(text, 128, 68);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        return tex;
+    }
+
+    // Shared Articulated 3D Soldier Geometries for crisp 60fps performance
+    const unitBodyGeo = new THREE.CylinderGeometry(0.22, 0.26, 0.46, 10);
+    const unitHeadGeo = new THREE.SphereGeometry(0.23, 12, 10);
+    const unitHelmetGeo = new THREE.SphereGeometry(0.255, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.56);
+    const unitVisorGeo = new THREE.BoxGeometry(0.28, 0.08, 0.14);
+    const unitLimbGeo = new THREE.CylinderGeometry(0.065, 0.065, 0.28, 6);
+    const unitPackGeo = new THREE.BoxGeometry(0.26, 0.30, 0.14);
+    const unitGunGeo = new THREE.BoxGeometry(0.11, 0.14, 0.44);
+
+    function createSoldierMesh(isEnemy = false, scale = 1) {
+        const group = new THREE.Group();
+        const skin = SKINS[state.skinIndex];
+        const bodyColor = isEnemy ? 0xef4444 : skin.body;
+        const helmetColor = isEnemy ? 0x991b1b : skin.helmet;
+        const shirtColor = isEnemy ? 0xfca5a5 : skin.shirt;
+
+        const bodyMat = new THREE.MeshLambertMaterial({ color: shirtColor });
+        const skinMat = new THREE.MeshLambertMaterial({ color: bodyColor });
+        const helmetMat = new THREE.MeshLambertMaterial({ color: helmetColor });
+        const darkMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+
+        // Torso & Backpack
+        const torso = new THREE.Mesh(unitBodyGeo, bodyMat);
+        torso.position.y = 0.46;
+        torso.castShadow = true;
+        group.add(torso);
+
+        const backpack = new THREE.Mesh(unitPackGeo, helmetMat);
+        backpack.position.set(0, 0.48, 0.22);
+        group.add(backpack);
+
+        // Head, Helmet & Tactical Visor
+        const head = new THREE.Mesh(unitHeadGeo, skinMat);
+        head.position.y = 0.88;
+        head.castShadow = true;
+        group.add(head);
+
+        const helmet = new THREE.Mesh(unitHelmetGeo, helmetMat);
+        helmet.position.y = 0.92;
+        group.add(helmet);
+
+        const visor = new THREE.Mesh(unitVisorGeo, darkMat);
+        visor.position.set(0, 0.87, -0.19);
+        group.add(visor);
+
+        // Articulated Left & Right Legs
+        const legL = new THREE.Mesh(unitLimbGeo, helmetMat);
+        legL.position.set(-0.11, 0.16, 0);
+        legL.name = 'legL';
+        const legR = new THREE.Mesh(unitLimbGeo, helmetMat);
+        legR.position.set(0.11, 0.16, 0);
+        legR.name = 'legR';
+        group.add(legL, legR);
+
+        // Articulated Arms
+        const armL = new THREE.Mesh(unitLimbGeo, skinMat);
+        armL.position.set(-0.26, 0.48, -0.06);
+        armL.rotation.x = 0.45;
+        armL.name = 'armL';
+
+        const armR = new THREE.Mesh(unitLimbGeo, skinMat);
+        armR.position.set(0.25, 0.48, -0.12);
+        armR.rotation.x = 1.1;
+        armR.name = 'armR';
+        group.add(armL, armR);
+
+        if (!isEnemy) {
+            const gun = new THREE.Mesh(unitGunGeo, darkMat);
+            gun.position.set(0.23, 0.50, -0.28);
+            gun.name = 'soldierGun';
+            group.add(gun);
+        }
+
+        group.scale.setScalar(scale);
+        return group;
+    }
+
+    function animateSoldierLimbs(mesh, phase) {
+        const swing = Math.sin(phase) * 0.55;
+        const legL = mesh.getObjectByName('legL');
+        const legR = mesh.getObjectByName('legR');
+        const armL = mesh.getObjectByName('armL');
+        if (legL) legL.rotation.x = swing;
+        if (legR) legR.rotation.x = -swing;
+        if (armL) armL.rotation.x = 0.45 - swing * 0.5;
+    }
+
+    function updateCrowdGunsVisual() {
+        const tier = WEAPON_TIERS[state.weaponType] || WEAPON_TIERS.PISTOL;
+        playerUnits.forEach(u => {
+            const gun = u.mesh.getObjectByName('soldierGun');
+            if (gun) {
+                gun.scale.set(tier.gunScale * 0.9, tier.gunScale * 0.9, tier.gunScale * 1.35);
+                gun.material.color.setHex(state.weaponType === 'PISTOL' ? 0x1e293b : tier.color);
+            }
+        });
+    }
+
+    // ==========================================
+    // 6. CROWD SWARM & LEVEL ENTITY MANAGERS
+    // ==========================================
+    let playerUnits = [];
+    let totalSquadCount = 0;
+    const MAX_RENDERED_UNITS = 320;
+    let swarmCenter = new THREE.Vector3(0, 0, 5.2);
+    let targetSwarmX = 0;
+
+    let gates = [];
+    let enemySquads = [];
+    let barrels = [];
+    let bullets = [];
+    let particles = [];
+    let endGoal = null;
+
+    function rebuildPlayerCrowd(count) {
+        crowdGroup.clear();
+        playerUnits = [];
+        totalSquadCount = Math.max(0, Math.round(count));
+        document.getElementById('hud-squad-count').textContent = totalSquadCount;
+
+        // Render exact 1-to-1 hero count on the bridge road
+        const renderCount = Math.min(totalSquadCount, MAX_RENDERED_UNITS);
+        for (let i = 0; i < renderCount; i++) {
+            const mesh = createSoldierMesh(false, 0.92);
+            const angle = i * 2.39996;
+            const radius = Math.min(4.2, Math.sqrt(i) * 0.25);
+            const ox = Math.cos(angle) * radius;
+            const oz = Math.sin(angle) * radius;
+            mesh.position.set(swarmCenter.x + ox, 0, swarmCenter.z + oz);
+            crowdGroup.add(mesh);
+            playerUnits.push({ mesh, ox, oz, bouncePhase: Math.random() * Math.PI * 2 });
+        }
+        updateCrowdGunsVisual();
+    }
+
+    function modifySquadCount(delta) {
+        const prev = totalSquadCount;
+        totalSquadCount = Math.max(0, Math.round(totalSquadCount + delta));
+        document.getElementById('hud-squad-count').textContent = totalSquadCount;
+
+        if (totalSquadCount <= 0 && (state.mode === 'PLAYING' || state.mode === 'CLIMAX')) {
+            rebuildPlayerCrowd(0);
+            triggerFail();
+            return;
+        }
+
+        const targetRender = Math.min(totalSquadCount, MAX_RENDERED_UNITS);
+        if (targetRender > playerUnits.length) {
+            const toAdd = targetRender - playerUnits.length;
+            for (let i = 0; i < toAdd; i++) {
+                const idx = playerUnits.length;
+                const mesh = createSoldierMesh(false, 0.92);
+                const angle = idx * 2.39996;
+                const radius = Math.min(4.2, Math.sqrt(idx) * 0.25);
+                const ox = Math.cos(angle) * radius;
+                const oz = Math.sin(angle) * radius;
+                mesh.position.set(swarmCenter.x + ox, 0.4, swarmCenter.z + oz);
+                crowdGroup.add(mesh);
+                playerUnits.push({ mesh, ox, oz, bouncePhase: Math.random() * Math.PI * 2 });
+            }
+            updateCrowdGunsVisual();
+        } else if (targetRender < playerUnits.length) {
+            const toRemove = playerUnits.length - targetRender;
+            for (let i = 0; i < toRemove; i++) {
+                const removed = playerUnits.pop();
+                if (removed) crowdGroup.remove(removed.mesh);
+            }
+        }
+    }
+
+    function generateLevel(levelNum) {
+        levelGroup.clear();
+        bulletGroup.clear();
+        particleGroup.clear();
+
+        gates = [];
+        enemySquads = [];
+        barrels = [];
+        bullets = [];
+        particles = [];
+        endGoal = null;
+
+        state.weaponType = 'PISTOL';
+        state.weaponTimer = 0;
+        document.getElementById('weapon-indicator').classList.add('hidden');
+
+        // Unique, non-repeating long level generator (10 to 16 waves per level)
+        const hpScale = Math.pow(1.18, levelNum - 1);
+        const waveCount = Math.min(16, 10 + Math.floor((levelNum - 1) / 2));
+        const waveSpacing = 25;
+
+        // Deterministic PRNG per level so every level has a distinct layout
+        let seed = levelNum * 7919 + 104729;
+        const nextRand = () => {
+            seed = (seed * 1664525 + 1013904223) % 4294967296;
+            return seed / 4294967296;
+        };
+
+        const availableGuns = ['SMG', 'SHOTGUN', 'PLASMA', 'MINIGUN'];
+        let currentGunTier = -1; // -1 = Pistol, 0 = SMG, 1 = Shotgun, 2 = Plasma, 3 = Minigun
+
+        for (let idx = 0; idx < waveCount; idx++) {
+            const zPos = -24 - idx * waveSpacing;
+            const pattern = Math.floor(nextRand() * 6);
+            const sideFlip = nextRand() > 0.5 ? 1 : -1;
+
+            // Scale enemy swarm count and HP massively after heavy gun crates appear
+            const gunDifficultyMult = currentGunTier >= 0 ? (1.45 + currentGunTier * 0.45) : 1.0;
+            const hordeSize = Math.min(65, Math.round((8 + levelNum * 1.6 + idx * 1.2) * gunDifficultyMult));
+            const waveHpScale = hpScale * gunDifficultyMult;
+
+            if (pattern === 0) {
+                // Shootable Minus Gate on one side + Heavy Enemy Horde on the other
+                const negStart = -Math.min(16, 2 + Math.floor(levelNum * 0.6 + nextRand() * 4));
+                createGate(-2.65 * sideFlip, zPos, 'ADD', negStart, true);
+                createEnemyWave(2.2 * sideFlip, zPos - 5, hordeSize, false, waveHpScale);
+            } else if (pattern === 1) {
+                // Gun Upgrade Crate + Dual Shootable Gates (Minus vs Small Plus)
+                const nextTier = Math.min(availableGuns.length - 1, Math.floor((idx / waveCount) * availableGuns.length));
+                const dropGun = availableGuns[nextTier];
+                currentGunTier = Math.max(currentGunTier, nextTier);
+
+                const negStart = -Math.min(14, 2 + Math.floor(nextRand() * 5));
+                createGate(-2.7 * sideFlip, zPos, 'ADD', negStart, true);
+                createGate(2.7 * sideFlip, zPos, 'ADD', 1 + Math.floor(nextRand() * 2), true);
+                createBarrel(0, zPos - 7.5, Math.round(18 * waveHpScale), dropGun, false);
+            } else if (pattern === 2) {
+                // Giant Red Brutes Squad + Bonus Gold Minecart
+                const bruteCount = Math.min(3, 1 + Math.floor((levelNum + currentGunTier + 1) / 3));
+                for (let b = 0; b < bruteCount; b++) {
+                    const bx = bruteCount === 1 ? -2.0 * sideFlip : (-2.8 + b * 2.8);
+                    createEnemyWave(bx, zPos - (b % 2) * 3, 1, true, waveHpScale);
+                }
+                createBarrel(2.9 * sideFlip, zPos - 3, Math.round(25 * waveHpScale), null, true);
+            } else if (pattern === 3) {
+                // Heavy Weapon Crate followed by a Massive Red Army Ambush
+                const nextTier = Math.min(availableGuns.length - 1, Math.floor((idx / waveCount) * availableGuns.length) + (nextRand() > 0.6 ? 1 : 0));
+                const dropGun = availableGuns[nextTier];
+                currentGunTier = Math.max(currentGunTier, nextTier);
+
+                createBarrel(-2.6 * sideFlip, zPos + 3.5, Math.round(22 * waveHpScale), dropGun, false);
+                createGate(2.6 * sideFlip, zPos + 1.5, 'ADD', -Math.min(12, 3 + Math.floor(nextRand() * 5)), true);
+                createEnemyWave(0, zPos - 7.5, Math.min(75, Math.round(hordeSize * 1.25)), false, waveHpScale * 1.15);
+            } else if (pattern === 4) {
+                // Tactical Gate Choice: x2 Multiplier behind Brutes vs Shootable Gate
+                createEnemyWave(-2.5 * sideFlip, zPos + 3, 1, true, waveHpScale);
+                createGate(-2.5 * sideFlip, zPos - 2.5, 'MUL', 2, false);
+                createGate(2.6 * sideFlip, zPos, 'ADD', -Math.min(15, 3 + Math.floor(levelNum * 0.5)), true);
+            } else {
+                // Double Minus Barriers + Heavy Minigun/Plasma Crate + Giant Horde
+                const dropGun = currentGunTier >= 2 ? 'MINIGUN' : 'PLASMA';
+                currentGunTier = Math.max(currentGunTier, dropGun === 'MINIGUN' ? 3 : 2);
+
+                createGate(-2.7, zPos, 'ADD', -Math.min(15, 3 + Math.floor(nextRand() * 6)), true);
+                createGate(2.7, zPos, 'ADD', -Math.min(12, 2 + Math.floor(nextRand() * 5)), true);
+                createBarrel(0, zPos - 6.5, Math.round(24 * waveHpScale), dropGun, false);
+                createEnemyWave(0, zPos - 13, Math.min(75, Math.round(hordeSize * 1.3)), false, waveHpScale * 1.2);
+            }
+        }
+
+        // EVERY level ends with an escalating Enemy Boss!
+        const goalZ = -24 - waveCount * waveSpacing - 16;
+        const bossHp = 1500 + (levelNum - 1) * 500;
+        const bossVariant = levelNum % 3; // 0: Armored Fortress, 1: Purple Skull, 2: Titan Warlord
+        createLevelBoss(goalZ, bossHp, bossVariant, levelNum);
+    }
+
+    function createGate(x, z, op, value, shootable) {
+        const group = new THREE.Group();
+        const width = 4.2;
+        const height = 2.65;
+
+        // 3D Metallic Posts with Base Pedestals & Glowing Top Beacons
+        const postGeo = new THREE.CylinderGeometry(0.16, 0.18, height + 0.3, 12);
+        const postMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+        const baseGeo = new THREE.CylinderGeometry(0.32, 0.36, 0.25, 12);
+        const capGeo = new THREE.SphereGeometry(0.22, 10, 10);
+
+        const isNegative = (op === 'ADD' && value < 0);
+        const panelColor = isNegative ? 0xef4444 : 0x3b82f6;
+        const beaconMat = new THREE.MeshBasicMaterial({ color: panelColor });
+
+        [-width / 2, width / 2].forEach(px => {
+            const post = new THREE.Mesh(postGeo, postMat);
+            post.position.set(px, height / 2, 0);
+            post.castShadow = true;
+
+            const base = new THREE.Mesh(baseGeo, postMat);
+            base.position.set(px, 0.12, 0);
+
+            const cap = new THREE.Mesh(capGeo, beaconMat);
+            cap.position.set(px, height + 0.22, 0);
+            cap.name = 'gateBeacon';
+            group.add(post, base, cap);
+        });
+
+        // Top & Bottom Energy Frame Bars
+        const barGeo = new THREE.BoxGeometry(width, 0.16, 0.22);
+        const topBar = new THREE.Mesh(barGeo, beaconMat);
+        topBar.position.set(0, height - 0.12, 0);
+        topBar.name = 'gateTopBar';
+        const botBar = new THREE.Mesh(barGeo, beaconMat);
+        botBar.position.set(0, 0.18, 0);
+        botBar.name = 'gateBotBar';
+        group.add(topBar, botBar);
+
+        // Translucent Energy Glass Panel (Red when negative, Blue when >= 0)
+        const panelMat = new THREE.MeshLambertMaterial({
+            color: panelColor,
+            transparent: true,
+            opacity: 0.72
+        });
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(width - 0.2, height - 0.35, 0.14), panelMat);
+        panel.position.y = height / 2;
+        group.add(panel);
+
+        // Label Sprite/Plane
+        const labelStr = op === 'MUL' ? `x${value}` : (value >= 0 ? `+${value}` : `${value}`);
+        const labelMat = new THREE.MeshBasicMaterial({
+            map: createLabelTexture(labelStr),
+            transparent: true
+        });
+        const labelPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.7), labelMat);
+        labelPlane.position.set(0, height / 2, 0.14);
+        group.add(labelPlane);
+
+        group.position.set(x, 0, z);
+        levelGroup.add(group);
+
+        gates.push({
+            group,
+            panel,
+            labelPlane,
+            x,
+            z,
+            width,
+            op,
+            value,
+            shootable,
+            triggered: false,
+            hitAccum: 0
+        });
+    }
+
+    function updateGateLabel(gate) {
+        const str = gate.op === 'MUL' ? `x${gate.value}` : (gate.value >= 0 ? `+${gate.value}` : `${gate.value}`);
+        gate.labelPlane.material.map.dispose();
+        gate.labelPlane.material.map = createLabelTexture(str);
+
+        // Dynamically switch gate barrier, top/bottom rails & beacons from Red (-) to Blue (+)
+        const isNegative = (gate.op === 'ADD' && gate.value < 0);
+        const col = isNegative ? 0xef4444 : 0x3b82f6;
+        gate.panel.material.color.setHex(col);
+        gate.group.traverse(child => {
+            if (child.name === 'gateBeacon' || child.name === 'gateTopBar' || child.name === 'gateBotBar') {
+                child.material.color.setHex(col);
+            }
+        });
+    }
+
+    function createEnemyWave(centerX, centerZ, count, isBrute = false, hpScale = 1) {
+        const wave = {
+            units: [],
+            isBrute,
+            hpPerUnit: isBrute ? Math.round(30 * hpScale) : Math.max(1, Math.round(1.8 * hpScale))
+        };
+
+        const cols = isBrute ? 1 : Math.min(8, Math.max(4, Math.ceil(Math.sqrt(count))));
+        for (let i = 0; i < count; i++) {
+            const scale = isBrute ? 2.35 : 0.95;
+            const mesh = createSoldierMesh(true, scale);
+            mesh.rotation.y = Math.PI; // Face toward player
+
+            const row = Math.floor(i / cols);
+            const col = i % cols;
+            const x = Math.max(-BRIDGE_HALF, Math.min(BRIDGE_HALF, centerX + (col - (cols - 1) / 2) * (isBrute ? 0 : 0.72)));
+            const z = centerZ - row * 0.75;
+            mesh.position.set(x, 0, z);
+
+            let labelPlane = null;
+            if (isBrute) {
+                const mat = new THREE.MeshBasicMaterial({
+                    map: createLabelTexture(`${wave.hpPerUnit}`),
+                    transparent: true
+                });
+                labelPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.55), mat);
+                labelPlane.position.set(0, 0.55, -0.32);
+                labelPlane.rotation.y = Math.PI;
+                mesh.add(labelPlane);
+            }
+
+            levelGroup.add(mesh);
+            wave.units.push({
+                mesh,
+                labelPlane,
+                x,
+                z,
+                hp: wave.hpPerUnit,
+                radius: isBrute ? 1.15 : 0.42,
+                hitFlash: 0
+            });
+        }
+        enemySquads.push(wave);
+    }
+
+    function createBarrel(x, z, hp, weaponDrop = null, isMinecart = false) {
+        const group = new THREE.Group();
+
+        if (isMinecart) {
+            const cart = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.05, 2.2), new THREE.MeshLambertMaterial({ color: 0x475569 }));
+            cart.position.y = 0.72;
+            cart.castShadow = true;
+
+            const rim = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.18, 2.35), new THREE.MeshLambertMaterial({ color: 0x94a3b8 }));
+            rim.position.y = 1.22;
+
+            const gold = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85, 1), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+            gold.scale.set(1, 0.55, 1.2);
+            gold.position.y = 1.32;
+            group.add(cart, rim, gold);
+
+            const wheelGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.18, 10);
+            const wheelMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+            [[-0.85, -0.65], [0.85, -0.65], [-0.85, 0.65], [0.85, 0.65]].forEach(([wx, wz]) => {
+                const w = new THREE.Mesh(wheelGeo, wheelMat);
+                w.rotation.z = Math.PI / 2;
+                w.position.set(wx, 0.26, wz);
+                group.add(w);
+            });
+        } else {
+            // Detailed 3D Reinforced Supply Crate with Iron Corner Brackets
+            const crateMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(1.85, 1.75, 1.85),
+                new THREE.MeshLambertMaterial({ color: 0xd97706 })
+            );
+            crateMesh.position.y = 0.88;
+            crateMesh.castShadow = true;
+
+            const frameMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+            const topCap = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.22, 1.98), frameMat);
+            topCap.position.y = 1.68;
+            const botCap = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.22, 1.98), frameMat);
+            botCap.position.y = 0.11;
+            const crossBar = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.24, 1.92), frameMat);
+            crossBar.position.y = 0.88;
+            group.add(crateMesh, topCap, botCap, crossBar);
+        }
+
+        // HP Number Label on Front
+        const labelMat = new THREE.MeshBasicMaterial({
+            map: createLabelTexture(`${hp}`),
+            transparent: true
+        });
+        const labelPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.0), labelMat);
+        labelPlane.position.set(0, 0.95, 1.15);
+        group.add(labelPlane);
+
+        // Floating 3D Gun Model above crate (scales from small SMG to massive Minigun)
+        let weaponMesh = null;
+        if (weaponDrop) {
+            const tier = WEAPON_TIERS[weaponDrop] || WEAPON_TIERS.SMG;
+            weaponMesh = new THREE.Group();
+
+            const bg = new THREE.Mesh(
+                new THREE.BoxGeometry(1.75, 1.15, 0.18),
+                new THREE.MeshBasicMaterial({ color: 0xffffff })
+            );
+            const innerBg = new THREE.Mesh(
+                new THREE.BoxGeometry(1.55, 0.95, 0.2),
+                new THREE.MeshBasicMaterial({ color: 0x1e293b })
+            );
+            weaponMesh.add(bg, innerBg);
+
+            const gunMat = new THREE.MeshLambertMaterial({ color: tier.color });
+            const darkMetal = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+            const gunGroup = new THREE.Group();
+
+            if (weaponDrop === 'SMG') {
+                const body = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.28, 0.24), gunMat);
+                const mag = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.35, 0.18), darkMetal);
+                mag.position.set(0.05, -0.22, 0);
+                gunGroup.add(body, mag);
+            } else if (weaponDrop === 'SHOTGUN') {
+                const barrel = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.24, 0.26), gunMat);
+                const stock = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.32, 0.24), darkMetal);
+                stock.position.set(-0.4, -0.1, 0);
+                gunGroup.add(barrel, stock);
+            } else if (weaponDrop === 'PLASMA') {
+                const core = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.15, 10), gunMat);
+                core.rotation.z = Math.PI / 2;
+                const coil = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.48, 0.42), darkMetal);
+                gunGroup.add(core, coil);
+            } else {
+                const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.55, 12), darkMetal);
+                drum.rotation.z = Math.PI / 2;
+                drum.position.x = -0.25;
+                const barrels = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.95, 8), gunMat);
+                barrels.rotation.z = Math.PI / 2;
+                barrels.position.x = 0.35;
+                gunGroup.add(drum, barrels);
+            }
+
+            gunGroup.position.z = 0.16;
+            weaponMesh.add(gunGroup);
+            weaponMesh.position.set(0, 2.75, 0);
+            group.add(weaponMesh);
+        }
+
+        group.position.set(x, 0, z);
+        levelGroup.add(group);
+
+        barrels.push({
+            group,
+            labelPlane,
+            weaponMesh,
+            x,
+            z,
+            hp,
+            weaponDrop,
+            isMinecart,
+            destroyed: false
+        });
+    }
+
+    function createLevelBoss(z, maxHp, variant, levelNum) {
+        const group = new THREE.Group();
+        let bossName = `BOSS LVL ${levelNum}`;
+        let labelY = 2.4;
+        let labelZ = 3.8;
+
+        if (variant === 1) {
+            // Giant Purple Skull Boss
+            bossName = `SKULL BOSS LVL ${levelNum}`;
+            const purpleMat = new THREE.MeshLambertMaterial({ color: 0x9333ea });
+            const darkMat = new THREE.MeshLambertMaterial({ color: 0x1e1b4b });
+            const teethMat = new THREE.MeshLambertMaterial({ color: 0xfde68a });
+
+            const cranium = new THREE.Mesh(new THREE.DodecahedronGeometry(3.8, 1), purpleMat);
+            cranium.position.y = 4.2;
+            cranium.castShadow = true;
+            group.add(cranium);
+
+            const eyeGeo = new THREE.SphereGeometry(0.85, 10, 10);
+            const eyeL = new THREE.Mesh(eyeGeo, darkMat);
+            eyeL.position.set(-1.4, 4.4, 3.1);
+            const eyeR = new THREE.Mesh(eyeGeo, darkMat);
+            eyeR.position.set(1.4, 4.4, 3.1);
+            group.add(eyeL, eyeR);
+
+            const jaw = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.4, 3.2), teethMat);
+            jaw.position.set(0, 1.2, 1.2);
+            group.add(jaw);
+        } else if (variant === 2) {
+            // Giant Crimson Warlord Titan
+            bossName = `TITAN BOSS LVL ${levelNum}`;
+            const titan = createSoldierMesh(true, 5.2);
+            titan.rotation.y = Math.PI;
+            const hornMat = new THREE.MeshLambertMaterial({ color: 0xfacc15 });
+            const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.45, 6), hornMat);
+            hornL.position.set(-0.28, 1.15, 0);
+            hornL.rotation.z = 0.4;
+            const hornR = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.45, 6), hornMat);
+            hornR.position.set(0.28, 1.15, 0);
+            hornR.rotation.z = -0.4;
+            titan.add(hornL, hornR);
+            group.add(titan);
+            labelY = 3.2;
+            labelZ = 2.6;
+        } else {
+            // Armored Dreadnought Siege Fortress
+            bossName = `FORTRESS BOSS LVL ${levelNum}`;
+            const armorMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+            const redCoreMat = new THREE.MeshLambertMaterial({ color: 0xef4444 });
+            const goldTrimMat = new THREE.MeshLambertMaterial({ color: 0xfacc15 });
+
+            const hull = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.8, 4.5), armorMat);
+            hull.position.y = 1.9;
+            hull.castShadow = true;
+            group.add(hull);
+
+            const turret = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.3, 1.8, 12), redCoreMat);
+            turret.position.y = 4.5;
+            group.add(turret);
+
+            const cannonL = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 3.2, 8), goldTrimMat);
+            cannonL.rotation.x = Math.PI / 2;
+            cannonL.position.set(-1.3, 4.4, 2.2);
+            const cannonR = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 3.2, 8), goldTrimMat);
+            cannonR.rotation.x = Math.PI / 2;
+            cannonR.position.set(1.3, 4.4, 2.2);
+            group.add(cannonL, cannonR);
+            labelY = 2.2;
+            labelZ = 2.5;
+        }
+
+        // Floating HP Number
+        const labelMat = new THREE.MeshBasicMaterial({
+            map: createLabelTexture(`${maxHp}`),
+            transparent: true
+        });
+        const label = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.2), labelMat);
+        label.position.set(0, labelY, labelZ);
+        group.add(label);
+
+        group.position.set(0, 0, z);
+        levelGroup.add(group);
+
+        endGoal = {
+            type: 'BOSS',
+            bossName,
+            group,
+            label,
+            z,
+            hp: maxHp,
+            maxHp,
+            bonusCoins: Math.round((220 + levelNum * 65) * getCoinMultiplier())
+        };
+    }
+
+    // ==========================================
+    // 7. SHOOTING & PARTICLE JUICE
+    // ==========================================
+    const bulletGeo = new THREE.SphereGeometry(0.16, 6, 6);
+    bulletGeo.scale(0.8, 0.8, 2.6);
+
+    function fireCrowdVolley() {
+        if (playerUnits.length === 0) return;
+        sfx.shoot();
+
+        const tier = WEAPON_TIERS[state.weaponType] || WEAPON_TIERS.PISTOL;
+        const bulletMat = new THREE.MeshBasicMaterial({ color: tier.color });
+
+        const shooterStep = Math.max(1, Math.floor(playerUnits.length / 26));
+        for (let i = 0; i < playerUnits.length; i += shooterStep) {
+            const u = playerUnits[i];
+            for (let p = 0; p < tier.pellets; p++) {
+                const offsetIdx = tier.pellets === 1 ? 0 : (p - (tier.pellets - 1) / 2);
+                const spreadVx = offsetIdx * tier.spread + (Math.random() - 0.5) * 0.35;
+                const mesh = new THREE.Mesh(bulletGeo, bulletMat);
+                const bScale = tier.size / 0.16;
+                mesh.scale.set(bScale, bScale, bScale);
+                mesh.position.set(u.mesh.position.x, 0.55, u.mesh.position.z - 0.45);
+                bulletGroup.add(mesh);
+
+                bullets.push({
+                    mesh,
+                    vx: spreadVx,
+                    vz: -35,
+                    dmg: getPlayerDamage() * tier.dmgMult,
+                    life: 1.15
+                });
+            }
+        }
+    }
+
+    const partGeo = new THREE.BoxGeometry(0.24, 0.24, 0.24);
+    function spawnBurstParticles(origin, colorHex, count = 10) {
+        const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+        for (let i = 0; i < count; i++) {
+            const mesh = new THREE.Mesh(partGeo, mat);
+            mesh.position.copy(origin);
+            mesh.position.y += 0.5;
+            particleGroup.add(mesh);
+            particles.push({
+                mesh,
+                vx: (Math.random() - 0.5) * 8,
+                vy: 3 + Math.random() * 6,
+                vz: (Math.random() - 0.5) * 8,
+                life: 0.45 + Math.random() * 0.25
+            });
+        }
+    }
+
+    // ==========================================
+    // 8. UI STATE SYNC & FLOW CONTROLS
+    // ==========================================
+    function showToast(msg) {
+        const el = document.getElementById('toast-msg');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.add('hidden'), 1500);
+    }
+
+    function updateLobbyUI() {
+        document.getElementById('hud-level').textContent = `LEVEL ${state.level}`;
+        document.getElementById('hud-coins').textContent = state.coins;
+        document.getElementById('unit-lv-text').textContent = `UNIT Lv.${state.unitLevel}`;
+        document.getElementById('dmg-lv-text').textContent = `DMG Lv.${state.dmgLevel}`;
+        document.getElementById('coin-lv-text').textContent = `COIN Lv.${state.coinLevel}`;
+
+        document.getElementById('unit-cost-text').textContent = getUnitCost();
+        document.getElementById('dmg-cost-text').textContent = getDmgCost();
+        document.getElementById('coin-cost-text').textContent = getCoinCost();
+
+        const skin = SKINS[state.skinIndex];
+        document.getElementById('skin-name-label').textContent = skin.name;
+        document.getElementById('svg-skin-head').setAttribute('fill', skin.css);
+        document.getElementById('svg-skin-body').setAttribute('fill', skin.css);
+        document.getElementById('svg-skin-helmet').setAttribute('fill', skin.helmetCss);
+
+        const mineBtn = document.getElementById('btn-minecart');
+        if (state.idleMineCoins > 0) {
+            mineBtn.classList.remove('hidden');
+            document.getElementById('minecart-reward-text').textContent = `+${state.idleMineCoins}`;
+        } else {
+            mineBtn.classList.add('hidden');
+        }
+    }
+
+    function enterLobby() {
+        state.mode = 'LOBBY';
+        swarmCenter.set(0, 0, 5.2);
+        targetSwarmX = 0;
+
+        document.getElementById('lobby-overlay').classList.remove('hidden');
+        document.getElementById('gameplay-hud').classList.add('hidden');
+        document.getElementById('boss-bar-container').classList.add('hidden');
+        document.getElementById('victory-overlay').classList.add('hidden');
+        document.getElementById('fail-overlay').classList.add('hidden');
+
+        rebuildPlayerCrowd(getStartingUnits());
+        generateLevel(state.level);
+        updateLobbyUI();
+    }
+
+    function startLevelRun() {
+        if (state.mode !== 'LOBBY') return;
+        sfx.init();
+        sfx.gatePass();
+        state.mode = 'PLAYING';
+        state.earnedLevelCoins = Math.round((45 + state.level * 18) * getCoinMultiplier());
+
+        document.getElementById('lobby-overlay').classList.add('hidden');
+        document.getElementById('gameplay-hud').classList.remove('hidden');
+
+        // Show top boss progress bar
+        const barContainer = document.getElementById('boss-bar-container');
+        barContainer.classList.remove('hidden');
+        document.getElementById('boss-bar-fill').style.width = '100%';
+        document.getElementById('boss-bar-text').textContent = endGoal ? endGoal.bossName : `BOSS LVL ${state.level}`;
+    }
+
+    function triggerVictory() {
+        if (state.mode === 'VICTORY') return;
+        state.mode = 'VICTORY';
+        state.screenShake = 0.45;
+        sfx.victory();
+
+        document.getElementById('gameplay-hud').classList.add('hidden');
+        document.getElementById('boss-bar-container').classList.add('hidden');
+        document.getElementById('victory-overlay').classList.remove('hidden');
+        document.getElementById('victory-base-coins').textContent = `+${state.earnedLevelCoins}`;
+    }
+
+    function triggerFail(reason = 'Your squad was wiped out! Upgrade units or damage!') {
+        if (state.mode === 'FAIL') return;
+        state.mode = 'FAIL';
+        state.screenShake = 0.4;
+        sfx.fail();
+
+        document.getElementById('fail-reason-text').textContent = reason;
+        document.getElementById('gameplay-hud').classList.add('hidden');
+        document.getElementById('boss-bar-container').classList.add('hidden');
+        document.getElementById('fail-overlay').classList.remove('hidden');
+    }
+
+    function completeLevelAndAdvance(multiplier = 1) {
+        const reward = Math.round(state.earnedLevelCoins * multiplier);
+        state.coins += reward;
+        state.level += 1;
+        state.idleMineCoins = Math.round((75 + state.level * 18) * getCoinMultiplier());
+        sfx.coin();
+        enterLobby();
+    }
+
+    // ==========================================
+    // 9. TOUCH & MOUSE STEERING INPUTS
+    // ==========================================
+    let isDragging = false;
+    let dragStartX = 0;
+    let swarmStartX = 0;
+
+    function handlePointerDown(clientX) {
+        if (state.mode !== 'PLAYING' && state.mode !== 'CLIMAX') return;
+        isDragging = true;
+        dragStartX = clientX;
+        swarmStartX = targetSwarmX;
+    }
+
+    function handlePointerMove(clientX) {
+        if (!isDragging) return;
+        if (state.mode !== 'PLAYING' && state.mode !== 'CLIMAX') return;
+        const deltaNorm = (clientX - dragStartX) / window.innerWidth;
+        const nextX = swarmStartX + deltaNorm * (BRIDGE_WIDTH * 1.45);
+        targetSwarmX = Math.max(-BRIDGE_HALF, Math.min(BRIDGE_HALF, nextX));
+    }
+
+    function handlePointerUp() {
+        isDragging = false;
+    }
+
+    window.addEventListener('mousedown', (e) => handlePointerDown(e.clientX));
+    window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX));
+    window.addEventListener('mouseup', handlePointerUp);
+
+    window.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) handlePointerDown(e.touches[0].clientX);
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) handlePointerMove(e.touches[0].clientX);
+    }, { passive: true });
+    window.addEventListener('touchend', handlePointerUp);
+
+    // UI Button Listeners
+    document.getElementById('tap-start-zone').addEventListener('click', startLevelRun);
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+        sfx.enabled = !sfx.enabled;
+        document.getElementById('icon-sound-on').classList.toggle('hidden', !sfx.enabled);
+        document.getElementById('icon-sound-off').classList.toggle('hidden', sfx.enabled);
+    });
+
+    document.getElementById('btn-skin').addEventListener('click', () => {
+        state.skinIndex = (state.skinIndex + 1) % SKINS.length;
+        sfx.upgrade();
+        rebuildPlayerCrowd(getStartingUnits());
+        updateLobbyUI();
+        showToast(`Skin: ${SKINS[state.skinIndex].name}`);
+    });
+
+    document.getElementById('btn-minecart').addEventListener('click', () => {
+        if (state.idleMineCoins > 0) {
+            state.coins += state.idleMineCoins;
+            showToast(`+${state.idleMineCoins} Coins Collected!`);
+            state.idleMineCoins = 0;
+            sfx.coin();
+            updateLobbyUI();
+        }
+    });
+
+    document.getElementById('upgrade-unit').addEventListener('click', () => {
+        const cost = getUnitCost();
+        if (state.coins >= cost) {
+            state.coins -= cost;
+            state.unitLevel++;
+            sfx.upgrade();
+            rebuildPlayerCrowd(getStartingUnits());
+            updateLobbyUI();
+        } else {
+            showToast('Not enough coins!');
+        }
+    });
+
+    document.getElementById('upgrade-dmg').addEventListener('click', () => {
+        const cost = getDmgCost();
+        if (state.coins >= cost) {
+            state.coins -= cost;
+            state.dmgLevel++;
+            sfx.upgrade();
+            updateLobbyUI();
+        } else {
+            showToast('Not enough coins!');
+        }
+    });
+
+    document.getElementById('upgrade-coin').addEventListener('click', () => {
+        const cost = getCoinCost();
+        if (state.coins >= cost) {
+            state.coins -= cost;
+            state.coinLevel++;
+            sfx.upgrade();
+            updateLobbyUI();
+        } else {
+            showToast('Not enough coins!');
+        }
+    });
+
+    document.getElementById('btn-claim-bonus').addEventListener('click', () => {
+        completeLevelAndAdvance(state.currentMultiplier);
+    });
+
+    document.getElementById('btn-victory-continue').addEventListener('click', () => {
+        completeLevelAndAdvance(1);
+    });
+
+    document.getElementById('btn-retry').addEventListener('click', () => {
+        enterLobby();
+    });
+
+    // ==========================================
+    // 10. MAIN PHYSICS & RENDER LOOP
+    // ==========================================
+    let lastTime = performance.now();
+    let shootTimer = 0;
+
+    function updateSimulation(dt, elapsed) {
+        // Animate Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.life -= dt;
+            p.vy -= 18 * dt;
+            p.mesh.position.x += p.vx * dt;
+            p.mesh.position.y += p.vy * dt;
+            p.mesh.position.z += p.vz * dt;
+            p.mesh.rotation.x += 6 * dt;
+            p.mesh.rotation.y += 6 * dt;
+            if (p.life <= 0) {
+                particleGroup.remove(p.mesh);
+                particles.splice(i, 1);
+            }
+        }
+
+        // Victory Oscillating Multiplier Needle
+        if (state.mode === 'VICTORY') {
+            state.needlePhase += dt * 3.4;
+            const norm = (Math.sin(state.needlePhase) + 1) / 2; // 0 to 1
+            const needle = document.getElementById('multiplier-needle');
+            needle.style.left = `${10 + norm * 80}%`;
+
+            let mult = 2;
+            if (norm > 0.40 && norm < 0.60) mult = 5;
+            else if (norm > 0.22 && norm < 0.78) mult = 3;
+
+            state.currentMultiplier = mult;
+            document.getElementById('victory-bonus-coins').textContent = `+${Math.round(state.earnedLevelCoins * mult)}`;
+            return;
+        }
+
+        // Lobby Idle Animation + Floating Clouds
+        cloudMeshes.forEach(c => {
+            c.mesh.position.x += c.speed * dt;
+            if (c.mesh.position.x > 65) c.mesh.position.x = -65;
+        });
+
+        if (state.mode === 'LOBBY') {
+            camera.position.lerp(new THREE.Vector3(0, 12.5, 16.5), dt * 5);
+            camera.lookAt(0, 0, 1.5);
+            playerUnits.forEach((u, idx) => {
+                u.mesh.position.y = Math.abs(Math.sin(elapsed * 4 + idx)) * 0.14;
+                animateSoldierLimbs(u.mesh, elapsed * 5 + idx);
+            });
+            return;
+        }
+
+        if (state.mode !== 'PLAYING' && state.mode !== 'CLIMAX') return;
+
+        // Weapon powerup countdown
+        if (state.weaponTimer > 0) {
+            state.weaponTimer -= dt;
+            if (state.weaponTimer <= 0) {
+                state.weaponType = 'PISTOL';
+                updateCrowdGunsVisual();
+                document.getElementById('weapon-indicator').classList.add('hidden');
+            }
+        }
+
+        // Forward movement speed (10% reduced for smoother tactical aiming & shooting)
+        const forwardSpeed = state.mode === 'CLIMAX' ? 2.85 : 7.9;
+        swarmCenter.z -= forwardSpeed * dt;
+        swarmCenter.x += (targetSwarmX - swarmCenter.x) * Math.min(1, dt * 12);
+
+        // Update Crowd Soft-Body Boids Formation with Organic Repulsion Physics
+        const crowdRadius = Math.min(4.4, Math.sqrt(playerUnits.length) * 0.26);
+        for (let i = 0; i < playerUnits.length; i++) {
+            const u = playerUnits[i];
+            const angle = i * 2.39996;
+            const r = Math.min(crowdRadius, Math.sqrt(i) * 0.25);
+            let desiredX = swarmCenter.x + Math.cos(angle) * r;
+            let desiredZ = swarmCenter.z + Math.sin(angle) * r * 0.72;
+
+            // Soft-body separation force against nearby squadmates
+            for (let j = Math.max(0, i - 6); j < i; j++) {
+                const other = playerUnits[j];
+                const dx = u.mesh.position.x - other.mesh.position.x;
+                const dz = u.mesh.position.z - other.mesh.position.z;
+                const distSq = dx * dx + dz * dz;
+                if (distSq > 0.0001 && distSq < 0.22) {
+                    const push = (0.22 - distSq) * 2.2;
+                    desiredX += dx * push;
+                    desiredZ += dz * push;
+                }
+            }
+
+            desiredX = Math.max(-BRIDGE_HALF, Math.min(BRIDGE_HALF, desiredX));
+            u.mesh.position.x += (desiredX - u.mesh.position.x) * Math.min(1, dt * 14);
+            u.mesh.position.z += (desiredZ - u.mesh.position.z) * Math.min(1, dt * 14);
+            u.mesh.position.y = Math.abs(Math.sin(elapsed * 14 + u.bouncePhase)) * 0.16;
+            animateSoldierLimbs(u.mesh, elapsed * 16 + u.bouncePhase);
+        }
+
+        // Rotate floating weapon pickups on crates
+        for (const bar of barrels) {
+            if (!bar.destroyed && bar.weaponMesh) {
+                bar.weaponMesh.rotation.y = Math.sin(elapsed * 2.5) * 0.4;
+                bar.weaponMesh.position.y = 2.75 + Math.sin(elapsed * 4) * 0.14;
+            }
+        }
+
+        // Move & Collide Bullets
+        for (let i = bullets.length - 1; i >= 0; i--) {
+            const b = bullets[i];
+            b.life -= dt;
+            b.mesh.position.x += b.vx * dt;
+            b.mesh.position.z += b.vz * dt;
+
+            let hit = false;
+
+            // 1. Bullet vs Shootable Gates (1-to-1 balanced bullet hit counter: fewer hits required per +1, not overly fast)
+            for (const g of gates) {
+                if (!g.triggered && g.shootable && Math.abs(b.mesh.position.z - g.z) < 0.7 && Math.abs(b.mesh.position.x - g.x) < g.width * 0.48) {
+                    hit = true;
+                    g.hitAccum += 1;
+                    const hitsPerPlus = Math.max(4, Math.min(14, Math.floor(playerUnits.length * 0.45) + 4));
+                    if (g.hitAccum >= hitsPerPlus) {
+                        g.hitAccum = 0;
+                        g.value += 1;
+                        updateGateLabel(g);
+                        sfx.gateUp();
+                    }
+                    break;
+                }
+            }
+
+            // 2. Bullet vs Barrels & Gun Crates
+            if (!hit) {
+                for (const bar of barrels) {
+                    if (!bar.destroyed && Math.abs(b.mesh.position.z - bar.z) < 1.1 && Math.abs(b.mesh.position.x - bar.x) < 1.2) {
+                        hit = true;
+                        bar.hp -= b.dmg;
+                        sfx.hitEnemy();
+                        if (bar.hp <= 0) {
+                            bar.destroyed = true;
+                            bar.group.visible = false;
+                            spawnBurstParticles(new THREE.Vector3(bar.x, 1, bar.z), bar.isMinecart ? 0xfacc15 : 0xd97706, 18);
+
+                            if (bar.isMinecart) {
+                                const bonus = Math.round(55 * getCoinMultiplier());
+                                state.earnedLevelCoins += bonus;
+                                sfx.coin();
+                                showToast(`+${bonus} Bonus Coins!`);
+                            } else if (bar.weaponDrop) {
+                                state.weaponType = bar.weaponDrop;
+                                state.weaponTimer = 11.0;
+                                updateCrowdGunsVisual();
+                                const ind = document.getElementById('weapon-indicator');
+                                ind.textContent = bar.weaponDrop;
+                                ind.classList.remove('hidden');
+                                sfx.gatePass();
+                                showToast(`${bar.weaponDrop} UNLOCKED!`);
+                            }
+                        } else {
+                            bar.labelPlane.material.map.dispose();
+                            bar.labelPlane.material.map = createLabelTexture(`${Math.ceil(bar.hp)}`);
+                        }
+                        break;
+                    }
+                }
+            }
+
+            // 3. Bullet vs Red Enemies (with Knockback & Hit Flash Physics)
+            if (!hit) {
+                for (const wave of enemySquads) {
+                    for (let uIdx = wave.units.length - 1; uIdx >= 0; uIdx--) {
+                        const eu = wave.units[uIdx];
+                        if (Math.abs(b.mesh.position.z - eu.z) < eu.radius + 0.45 && Math.abs(b.mesh.position.x - eu.x) < eu.radius + 0.45) {
+                            hit = true;
+                            eu.hp -= b.dmg;
+                            eu.hitFlash = 0.08;
+                            // Subtle knockback impulse from bullet impact
+                            eu.z -= wave.isBrute ? 0.08 : 0.24;
+                            eu.mesh.position.z = eu.z;
+                            sfx.hitEnemy();
+                            if (eu.hp <= 0) {
+                                spawnBurstParticles(new THREE.Vector3(eu.x, 0.5, eu.z), 0xef4444, wave.isBrute ? 20 : 6);
+                                levelGroup.remove(eu.mesh);
+                                wave.units.splice(uIdx, 1);
+                            } else if (eu.labelPlane) {
+                                eu.labelPlane.material.map.dispose();
+                                eu.labelPlane.material.map = createLabelTexture(`${Math.ceil(eu.hp)}`);
+                            }
+                            break;
+                        }
+                    }
+                    if (hit) break;
+                }
+            }
+
+            // 4. Bullet vs End-of-Level Boss
+            if (!hit && endGoal && Math.abs(b.mesh.position.z - endGoal.z) < 3.4 && Math.abs(b.mesh.position.x) < 4.5) {
+                hit = true;
+                endGoal.hp = Math.max(0, endGoal.hp - b.dmg);
+                sfx.hitEnemy();
+
+                const pct = Math.max(0, (endGoal.hp / endGoal.maxHp) * 100);
+                document.getElementById('boss-bar-fill').style.width = `${pct}%`;
+
+                endGoal.label.material.map.dispose();
+                endGoal.label.material.map = createLabelTexture(`${Math.ceil(endGoal.hp)}`);
+
+                if (endGoal.hp <= 0) {
+                    spawnBurstParticles(new THREE.Vector3(0, 2.5, endGoal.z), 0x9333ea, 45);
+                    state.earnedLevelCoins += endGoal.bonusCoins;
+                    triggerVictory();
+                    return;
+                }
+            }
+
+            if (hit || b.life <= 0) {
+                bulletGroup.remove(b.mesh);
+                bullets.splice(i, 1);
+            }
+        }
+
+        // Auto-Fire Volley Timer & Climax Trigger
+        const tier = WEAPON_TIERS[state.weaponType] || WEAPON_TIERS.PISTOL;
+        shootTimer += dt;
+        if (shootTimer >= tier.fireRate) {
+            shootTimer = 0;
+            fireCrowdVolley();
+        }
+
+        if (endGoal && swarmCenter.z - endGoal.z < 26 && state.mode === 'PLAYING') {
+            state.mode = 'CLIMAX';
+        }
+
+        // Check Crowd Passing Through Multiplier/Adder Gates (Including Minus-to-Plus Gates!)
+        for (const g of gates) {
+            if (!g.triggered && Math.abs(swarmCenter.z - g.z) < 1.1 && Math.abs(swarmCenter.x - g.x) < g.width * 0.55) {
+                g.triggered = true;
+                g.panel.visible = false;
+                if (g.op === 'MUL') {
+                    sfx.gatePass();
+                    modifySquadCount(totalSquadCount * (g.value - 1));
+                } else {
+                    if (g.value < 0) sfx.popUnit();
+                    else sfx.gatePass();
+                    modifySquadCount(g.value);
+                }
+            }
+        }
+
+        // Enemy March, Breach Detection & Individual Unit-to-Unit Melee Physics
+        const backlineZ = swarmCenter.z + Math.min(2.4, crowdRadius * 0.65 + 1.1);
+        for (const wave of enemySquads) {
+            for (let uIdx = wave.units.length - 1; uIdx >= 0; uIdx--) {
+                const eu = wave.units[uIdx];
+
+                // Hit flash scale feedback
+                if (eu.hitFlash > 0) {
+                    eu.hitFlash -= dt;
+                    const baseS = wave.isBrute ? 2.35 : 0.95;
+                    eu.mesh.scale.setScalar(baseS * 1.12);
+                } else {
+                    eu.mesh.scale.setScalar(wave.isBrute ? 2.35 : 0.95);
+                }
+
+                // Enemies detect player crowd ahead and steer slightly toward them while marching
+                if (eu.z - swarmCenter.z > -24) {
+                    const marchSpeed = wave.isBrute ? 2.15 : 3.75;
+                    eu.z += marchSpeed * dt;
+                    const dxToCrowd = swarmCenter.x - eu.x;
+                    if (Math.abs(eu.z - swarmCenter.z) < 12) {
+                        eu.x += Math.sign(dxToCrowd) * Math.min(Math.abs(dxToCrowd), (wave.isBrute ? 0.8 : 1.6) * dt);
+                    }
+                    eu.mesh.position.x = eu.x;
+                    eu.mesh.position.z = eu.z;
+                    animateSoldierLimbs(eu.mesh, elapsed * (wave.isBrute ? 9 : 15) + uIdx);
+                }
+
+                // GAME OVER RULE: If an enemy slips past the heroes' backline, trigger defeat!
+                if (eu.z > backlineZ) {
+                    spawnBurstParticles(new THREE.Vector3(eu.x, 0.8, eu.z), 0xef4444, 24);
+                    triggerFail('Enemy slipped behind your army! Shoot both lanes!');
+                    return;
+                }
+
+                // Individual Hero vs Enemy 1-to-1 Collision Physics
+                let collided = false;
+                for (let pIdx = playerUnits.length - 1; pIdx >= 0; pIdx--) {
+                    const pu = playerUnits[pIdx];
+                    const dx = eu.x - pu.mesh.position.x;
+                    const dz = eu.z - pu.mesh.position.z;
+                    const hitDist = eu.radius + 0.38;
+                    if (dx * dx + dz * dz < hitDist * hitDist) {
+                        collided = true;
+                        const unitCost = wave.isBrute ? Math.max(1, Math.ceil(eu.hp / 3)) : 1;
+                        spawnBurstParticles(new THREE.Vector3(eu.x, 0.6, eu.z), 0xef4444, 10);
+                        levelGroup.remove(eu.mesh);
+                        wave.units.splice(uIdx, 1);
+                        sfx.popUnit();
+                        modifySquadCount(-unitCost);
+                        if (state.mode === 'FAIL') return;
+                        break;
+                    }
+                }
+                if (collided) continue;
+            }
+        }
+
+        // Reaching End Boss Physically
+        if (endGoal && swarmCenter.z <= endGoal.z + 2.9) {
+            const slamDamage = totalSquadCount * getPlayerDamage() * 3.5;
+            if (slamDamage >= endGoal.hp) {
+                endGoal.hp = 0;
+                spawnBurstParticles(new THREE.Vector3(0, 2.5, endGoal.z), 0xfacc15, 40);
+                state.earnedLevelCoins += endGoal.bonusCoins;
+                triggerVictory();
+            } else {
+                spawnBurstParticles(swarmCenter, 0x38bdf8, 25);
+                modifySquadCount(-totalSquadCount);
+            }
+        }
+
+        // Smooth Dynamic Camera Follow + Screen Shake
+        let shakeX = 0, shakeY = 0;
+        if (state.screenShake > 0) {
+            state.screenShake -= dt;
+            shakeX = (Math.random() - 0.5) * 0.6;
+            shakeY = (Math.random() - 0.5) * 0.6;
+        }
+        const targetCamPos = new THREE.Vector3(swarmCenter.x * 0.35 + shakeX, 14.2 + shakeY, swarmCenter.z + 13.5);
+        camera.position.lerp(targetCamPos, Math.min(1, dt * 8));
+        camera.lookAt(swarmCenter.x * 0.25, 0.5, swarmCenter.z - 9.5);
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+        const now = performance.now();
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        updateSimulation(dt, now / 1000);
+        renderer.render(scene, camera);
+    }
+
+    // Handle Responsive Resize
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Boot Game on Window Load
+    window.onload = function () {
+        buildEnvironment();
+        enterLobby();
+        animate();
+    };
+    </script>
+</body>
+</html>
