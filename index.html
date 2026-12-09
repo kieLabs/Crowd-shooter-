@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Crowd Shooter 3D</title>
+    <!-- Google AdSense & H5 Games Ad Placement API (Replace ca-pub-XXXXXXXXXXXXXXXX with your Publisher ID) -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+    <script>
+        window.adsbygoogle = window.adsbygoogle || [];
+        window.adBreak = window.adConfig = function(o) { adsbygoogle.push(o); };
+        adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+    </script>
     <!-- Tailwind CSS for crisp hyper-casual UI -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Three.js r128 for 3D rendering -->
@@ -93,6 +100,11 @@
                     <svg id="icon-sound-on" class="w-6 h-6 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
                     <svg id="icon-sound-off" class="w-6 h-6 text-slate-400 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
                 </button>
+                <!-- Rewarded Ad Spot 1: Free +2 Starting Squad Boost -->
+                <button id="btn-ad-squad" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-600 border-2 border-white text-white text-xs tracking-wider shadow-lg flex items-center gap-1 active:scale-95 transition">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6v12h16V6H4zm6 9V9l5 3-5 3z"/></svg>
+                    <span class="text-stroke-sm">+2 ARMY</span>
+                </button>
                 <div id="weapon-indicator" class="hidden px-2.5 py-1 rounded-xl bg-amber-500/90 border-2 border-white text-white text-xs tracking-wider shadow text-stroke-sm">
                     PISTOL
                 </div>
@@ -146,18 +158,25 @@
                         </svg>
                     </div>
                     <div class="w-full py-1 rounded-lg bg-white text-purple-700 text-xs font-black flex items-center justify-center gap-1">
+                        <svg class="w-4 h-4 text-purple-600" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6v12h16V6H4zm6 9V9l5 3-5 3z"/></svg>
                         <span id="skin-name-label">BLUE</span>
                     </div>
                 </button>
 
-                <!-- Right Side: Idle Minecart Reward Bubble -->
-                <button id="btn-minecart" class="pointer-events-auto absolute right-1 sm:right-4 top-1/3 w-24 sm:w-28 rounded-2xl bg-white border-4 border-amber-400 p-2 card-shadow flex flex-col items-center animate-float">
-                    <div class="flex items-center gap-1">
-                        <span id="minecart-reward-text" class="text-amber-500 text-lg sm:text-xl text-stroke-sm">+94</span>
-                        <div class="w-5 h-5 rounded-full bg-amber-400 border-2 border-amber-700 flex items-center justify-center text-[10px] text-amber-900 font-black">$</div>
-                    </div>
-                    <span class="text-[11px] text-slate-600 uppercase tracking-tight">CLAIM MINE</span>
-                </button>
+                <!-- Right Side: Idle Minecart Reward Bubble + 2x Rewarded Ad Option -->
+                <div class="pointer-events-auto absolute right-1 sm:right-4 top-1/3 flex flex-col gap-1.5 items-center">
+                    <button id="btn-minecart" class="w-24 sm:w-28 rounded-2xl bg-white border-4 border-amber-400 p-2 card-shadow flex flex-col items-center animate-float">
+                        <div class="flex items-center gap-1">
+                            <span id="minecart-reward-text" class="text-amber-500 text-lg sm:text-xl text-stroke-sm">+94</span>
+                            <div class="w-5 h-5 rounded-full bg-amber-400 border-2 border-amber-700 flex items-center justify-center text-[10px] text-amber-900 font-black">$</div>
+                        </div>
+                        <span class="text-[11px] text-slate-600 uppercase tracking-tight">CLAIM MINE</span>
+                    </button>
+                    <button id="btn-minecart-ad" class="w-24 sm:w-28 py-1 px-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 border-2 border-white text-white text-[11px] font-black shadow-md flex items-center justify-center gap-1 active:scale-95 transition">
+                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6v12h16V6H4zm6 9V9l5 3-5 3z"/></svg>
+                        <span class="text-stroke-sm">2X CLAIM</span>
+                    </button>
+                </div>
 
                 <!-- Tap to Start Trigger Area -->
                 <div id="tap-start-zone" class="pointer-events-auto w-full h-56 flex items-end justify-center pb-4 cursor-pointer">
@@ -252,12 +271,17 @@
                         <div class="bg-orange-500 flex items-center justify-center text-slate-900 text-lg font-black">x2</div>
                     </div>
                     <!-- Oscillating Pointer Triangle -->
-                    <div id="multiplier-needle" class="absolute bottom-0 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-b-[16px] border-b-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]" style="left: 50%; transform: translateX(-50%);"></div>
+                    <div id="multiplier-needle" class="absolute bottom-0.5 -translate-x-1/2 transition-none" style="left: 50%;">
+                        <div class="w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-b-[16px] border-b-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]"></div>
+                    </div>
                 </div>
 
-                <!-- Claim Multiplier Button -->
+                <!-- Claim Multiplier Button (Rewarded Ad Placement) -->
                 <button id="btn-claim-bonus" class="w-full py-3.5 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 border-4 border-white card-shadow flex items-center justify-center gap-3">
-                    <span class="px-2 py-0.5 rounded bg-white text-amber-600 text-xs font-black">BONUS</span>
+                    <span class="px-2 py-0.5 rounded bg-white text-amber-600 text-xs font-black flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6v12h16V6H4zm6 9V9l5 3-5 3z"/></svg>
+                        BONUS
+                    </span>
                     <span id="victory-bonus-coins" class="text-white text-2xl sm:text-3xl text-stroke">+2250</span>
                     <div class="w-6 h-6 rounded-full bg-amber-300 border-2 border-amber-800"></div>
                 </button>
@@ -270,12 +294,17 @@
         </div>
 
         <!-- FAIL OVERLAY -->
-        <div id="fail-overlay" class="hidden fixed inset-0 z-20 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center gap-6 px-4 pointer-events-auto">
+        <div id="fail-overlay" class="hidden fixed inset-0 z-20 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center gap-5 px-4 pointer-events-auto">
             <div class="px-10 py-5 rounded-3xl bg-gradient-to-b from-rose-500 to-red-700 border-4 border-white shadow-2xl text-center">
                 <h2 class="text-white text-4xl sm:text-5xl text-stroke-lg">DEFEATED!</h2>
                 <p id="fail-reason-text" class="text-rose-100 text-base mt-2">Upgrade your units or weapon damage!</p>
             </div>
-            <button id="btn-retry" class="w-64 py-4 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 border-4 border-white card-shadow text-white text-2xl tracking-wider text-stroke">
+            <!-- Rewarded Ad Spot: Revive with +15 Soldiers -->
+            <button id="btn-revive-ad" class="w-64 py-3.5 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 border-4 border-white card-shadow text-white text-xl tracking-wider text-stroke flex items-center justify-center gap-2">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6v12h16V6H4zm6 9V9l5 3-5 3z"/></svg>
+                <span>REVIVE (+15)</span>
+            </button>
+            <button id="btn-retry" class="w-64 py-3.5 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 border-4 border-white card-shadow text-white text-2xl tracking-wider text-stroke">
                 TRY AGAIN
             </button>
         </div>
@@ -369,6 +398,64 @@
     const sfx = new SoundFX();
 
     // ==========================================
+    // GOOGLE AUTO ADS & REWARDED AD MANAGER
+    // ==========================================
+    const adManager = {
+        showRewardedAd(placementName, onRewardGranted) {
+            let rewarded = false;
+            try {
+                if (typeof window.adBreak === 'function') {
+                    window.adBreak({
+                        type: 'reward',
+                        name: placementName,
+                        beforeAd: () => { sfx.enabled = false; },
+                        afterAd: () => {
+                            sfx.enabled = !document.getElementById('icon-sound-on').classList.contains('hidden');
+                        },
+                        beforeReward: (showAdFn) => { showAdFn(); },
+                        adViewed: () => {
+                            rewarded = true;
+                            onRewardGranted();
+                        },
+                        adDismissed: () => {
+                            showToast('Watch full ad to claim reward!');
+                        },
+                        adBreakDone: (placementInfo) => {
+                            // Fallback when AdSense Auto Ads are still pending approval or offline
+                            if (!rewarded && placementInfo && placementInfo.breakStatus !== 'viewed' && placementInfo.breakStatus !== 'dismissed') {
+                                onRewardGranted();
+                            }
+                        }
+                    });
+                    return;
+                }
+            } catch (e) {
+                console.warn('Ad placement fallback:', e);
+            }
+            onRewardGranted();
+        },
+        showInterstitialAd(placementName, onComplete) {
+            try {
+                if (typeof window.adBreak === 'function') {
+                    window.adBreak({
+                        type: 'next',
+                        name: placementName,
+                        beforeAd: () => { sfx.enabled = false; },
+                        afterAd: () => {
+                            sfx.enabled = !document.getElementById('icon-sound-on').classList.contains('hidden');
+                        },
+                        adBreakDone: () => {
+                            if (onComplete) onComplete();
+                        }
+                    });
+                    return;
+                }
+            } catch (e) {}
+            if (onComplete) onComplete();
+        }
+    };
+
+    // ==========================================
     // 2. PERSISTENT GAME STATE & PROGRESSION
     // ==========================================
     const SKINS = [
@@ -386,14 +473,72 @@
         dmgLevel: 1,
         coinLevel: 1,
         skinIndex: 0,
+        unlockedSkins: [0],
         idleMineCoins: 94,
         earnedLevelCoins: 0,
+        bonusStartUnits: 0,
+        revivedThisLevel: false,
         weaponType: 'PISTOL', // 'PISTOL' | 'SMG' | 'SHOTGUN' | 'PLASMA' | 'MINIGUN'
         weaponTimer: 0,
         screenShake: 0,
         needlePhase: 0,
         currentMultiplier: 5
     };
+
+    const STORAGE_KEY = 'crowd_shooter_3d_save_v1';
+
+    function saveProgress() {
+        try {
+            const payload = {
+                level: state.level,
+                coins: state.coins,
+                unitLevel: state.unitLevel,
+                dmgLevel: state.dmgLevel,
+                coinLevel: state.coinLevel,
+                skinIndex: state.skinIndex,
+                unlockedSkins: state.unlockedSkins,
+                idleMineCoins: state.idleMineCoins
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {
+            console.warn('LocalStorage save failed:', e);
+        }
+    }
+
+    function loadProgress() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const data = JSON.parse(raw);
+            if (typeof data.level === 'number' && data.level >= 1) state.level = data.level;
+            if (typeof data.coins === 'number' && data.coins >= 0) state.coins = data.coins;
+            if (typeof data.unitLevel === 'number' && data.unitLevel >= 1) state.unitLevel = data.unitLevel;
+            if (typeof data.dmgLevel === 'number' && data.dmgLevel >= 1) state.dmgLevel = data.dmgLevel;
+            if (typeof data.coinLevel === 'number' && data.coinLevel >= 1) state.coinLevel = data.coinLevel;
+            if (typeof data.skinIndex === 'number' && data.skinIndex >= 0 && data.skinIndex < SKINS.length) {
+                state.skinIndex = data.skinIndex;
+            }
+            if (Array.isArray(data.unlockedSkins)) state.unlockedSkins = data.unlockedSkins;
+            if (typeof data.idleMineCoins === 'number' && data.idleMineCoins >= 0) state.idleMineCoins = data.idleMineCoins;
+        } catch (e) {
+            console.warn('LocalStorage load failed:', e);
+        }
+    }
+
+    function requestGameFullscreen() {
+        const el = document.documentElement;
+        try {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (el.requestFullscreen) {
+                    el.requestFullscreen().catch(() => {});
+                } else if (el.webkitRequestFullscreen) {
+                    el.webkitRequestFullscreen();
+                } else if (el.msRequestFullscreen) {
+                    el.msRequestFullscreen();
+                }
+            }
+        } catch (e) {}
+    }
 
     const WEAPON_TIERS = {
         PISTOL:  { name: 'PISTOL',  fireRate: 0.27, pellets: 1, spread: 0.3, dmgMult: 1.0,  color: 0xfacc15, size: 0.16, gunScale: 1.0 },
@@ -406,7 +551,7 @@
     function getUnitCost() { return Math.floor(100 * Math.pow(1.45, state.unitLevel - 1)); }
     function getDmgCost()  { return Math.floor(100 * Math.pow(1.42, state.dmgLevel - 1)); }
     function getCoinCost() { return Math.floor(100 * Math.pow(1.40, state.coinLevel - 1)); }
-    function getStartingUnits() { return 2 + state.unitLevel; }
+    function getStartingUnits() { return 2 + state.unitLevel + state.bonusStartUnits; }
     function getPlayerDamage() { return 1 + (state.dmgLevel - 1) * 0.65; }
     function getCoinMultiplier() { return 1 + (state.coinLevel - 1) * 0.25; }
 
@@ -1430,16 +1575,21 @@
         document.getElementById('svg-skin-helmet').setAttribute('fill', skin.helmetCss);
 
         const mineBtn = document.getElementById('btn-minecart');
+        const mineAdBtn = document.getElementById('btn-minecart-ad');
         if (state.idleMineCoins > 0) {
             mineBtn.classList.remove('hidden');
+            mineAdBtn.classList.remove('hidden');
             document.getElementById('minecart-reward-text').textContent = `+${state.idleMineCoins}`;
         } else {
             mineBtn.classList.add('hidden');
+            mineAdBtn.classList.add('hidden');
         }
     }
 
     function enterLobby() {
         state.mode = 'LOBBY';
+        state.bonusStartUnits = 0;
+        state.revivedThisLevel = false;
         swarmCenter.set(0, 0, 5.2);
         targetSwarmX = 0;
 
@@ -1448,6 +1598,8 @@
         document.getElementById('boss-bar-container').classList.add('hidden');
         document.getElementById('victory-overlay').classList.add('hidden');
         document.getElementById('fail-overlay').classList.add('hidden');
+        document.getElementById('btn-ad-squad').classList.remove('hidden');
+        document.getElementById('btn-revive-ad').classList.remove('hidden');
 
         rebuildPlayerCrowd(getStartingUnits());
         generateLevel(state.level);
@@ -1462,6 +1614,7 @@
         state.earnedLevelCoins = Math.round((45 + state.level * 18) * getCoinMultiplier());
 
         document.getElementById('lobby-overlay').classList.add('hidden');
+        document.getElementById('btn-ad-squad').classList.add('hidden');
         document.getElementById('gameplay-hud').classList.remove('hidden');
 
         // Show top boss progress bar
@@ -1500,8 +1653,32 @@
         state.coins += reward;
         state.level += 1;
         state.idleMineCoins = Math.round((75 + state.level * 18) * getCoinMultiplier());
+        saveProgress();
         sfx.coin();
         enterLobby();
+    }
+
+    function revivePlayerInLevel() {
+        state.revivedThisLevel = true;
+        state.mode = 'PLAYING';
+        document.getElementById('fail-overlay').classList.add('hidden');
+        document.getElementById('gameplay-hud').classList.remove('hidden');
+        document.getElementById('boss-bar-container').classList.remove('hidden');
+        document.getElementById('btn-revive-ad').classList.add('hidden');
+
+        // Clear nearby enemies around swarmCenter so player has breathing room
+        for (const wave of enemySquads) {
+            for (let i = wave.units.length - 1; i >= 0; i--) {
+                const eu = wave.units[i];
+                if (Math.abs(eu.z - swarmCenter.z) < 16) {
+                    levelGroup.remove(eu.mesh);
+                    wave.units.splice(i, 1);
+                }
+            }
+        }
+        rebuildPlayerCrowd(15);
+        sfx.gatePass();
+        showToast('REVIVED WITH +15 ARMY!');
     }
 
     // ==========================================
@@ -1542,8 +1719,17 @@
     }, { passive: true });
     window.addEventListener('touchend', handlePointerUp);
 
+    // Trigger Fullscreen automatically on first user interaction when game post opens
+    const autoFullscreenOnInteract = () => {
+        requestGameFullscreen();
+    };
+    window.addEventListener('pointerdown', autoFullscreenOnInteract, { once: true });
+
     // UI Button Listeners
-    document.getElementById('tap-start-zone').addEventListener('click', startLevelRun);
+    document.getElementById('tap-start-zone').addEventListener('click', () => {
+        requestGameFullscreen();
+        startLevelRun();
+    });
 
     document.getElementById('btn-sound').addEventListener('click', () => {
         sfx.enabled = !sfx.enabled;
@@ -1552,11 +1738,27 @@
     });
 
     document.getElementById('btn-skin').addEventListener('click', () => {
-        state.skinIndex = (state.skinIndex + 1) % SKINS.length;
-        sfx.upgrade();
-        rebuildPlayerCrowd(getStartingUnits());
-        updateLobbyUI();
-        showToast(`Skin: ${SKINS[state.skinIndex].name}`);
+        adManager.showRewardedAd('unlock_skin_reward', () => {
+            state.skinIndex = (state.skinIndex + 1) % SKINS.length;
+            if (!state.unlockedSkins.includes(state.skinIndex)) {
+                state.unlockedSkins.push(state.skinIndex);
+            }
+            saveProgress();
+            sfx.upgrade();
+            rebuildPlayerCrowd(getStartingUnits());
+            updateLobbyUI();
+            showToast(`Unlocked Skin: ${SKINS[state.skinIndex].name}`);
+        });
+    });
+
+    document.getElementById('btn-ad-squad').addEventListener('click', () => {
+        if (state.mode !== 'LOBBY') return;
+        adManager.showRewardedAd('free_squad_boost', () => {
+            state.bonusStartUnits += 2;
+            sfx.upgrade();
+            rebuildPlayerCrowd(getStartingUnits());
+            showToast('+2 Bonus Soldiers Added!');
+        });
     });
 
     document.getElementById('btn-minecart').addEventListener('click', () => {
@@ -1564,8 +1766,23 @@
             state.coins += state.idleMineCoins;
             showToast(`+${state.idleMineCoins} Coins Collected!`);
             state.idleMineCoins = 0;
+            saveProgress();
             sfx.coin();
             updateLobbyUI();
+        }
+    });
+
+    document.getElementById('btn-minecart-ad').addEventListener('click', () => {
+        if (state.idleMineCoins > 0) {
+            adManager.showRewardedAd('double_minecart_reward', () => {
+                const doubled = state.idleMineCoins * 2;
+                state.coins += doubled;
+                showToast(`2X Reward! +${doubled} Coins!`);
+                state.idleMineCoins = 0;
+                saveProgress();
+                sfx.coin();
+                updateLobbyUI();
+            });
         }
     });
 
@@ -1574,6 +1791,7 @@
         if (state.coins >= cost) {
             state.coins -= cost;
             state.unitLevel++;
+            saveProgress();
             sfx.upgrade();
             rebuildPlayerCrowd(getStartingUnits());
             updateLobbyUI();
@@ -1587,6 +1805,7 @@
         if (state.coins >= cost) {
             state.coins -= cost;
             state.dmgLevel++;
+            saveProgress();
             sfx.upgrade();
             updateLobbyUI();
         } else {
@@ -1599,6 +1818,7 @@
         if (state.coins >= cost) {
             state.coins -= cost;
             state.coinLevel++;
+            saveProgress();
             sfx.upgrade();
             updateLobbyUI();
         } else {
@@ -1607,11 +1827,21 @@
     });
 
     document.getElementById('btn-claim-bonus').addEventListener('click', () => {
-        completeLevelAndAdvance(state.currentMultiplier);
+        const chosenMult = state.currentMultiplier;
+        adManager.showRewardedAd('victory_multiplier_bonus', () => {
+            completeLevelAndAdvance(chosenMult);
+        });
     });
 
     document.getElementById('btn-victory-continue').addEventListener('click', () => {
         completeLevelAndAdvance(1);
+    });
+
+    document.getElementById('btn-revive-ad').addEventListener('click', () => {
+        if (state.revivedThisLevel) return;
+        adManager.showRewardedAd('revive_squad_reward', () => {
+            revivePlayerInLevel();
+        });
     });
 
     document.getElementById('btn-retry').addEventListener('click', () => {
@@ -1646,7 +1876,7 @@
             state.needlePhase += dt * 3.4;
             const norm = (Math.sin(state.needlePhase) + 1) / 2; // 0 to 1
             const needle = document.getElementById('multiplier-needle');
-            needle.style.left = `${10 + norm * 80}%`;
+            if (needle) needle.style.left = `${10 + norm * 80}%`;
 
             let mult = 2;
             if (norm > 0.40 && norm < 0.60) mult = 5;
@@ -1973,6 +2203,7 @@
 
     // Boot Game on Window Load
     window.onload = function () {
+        loadProgress();
         buildEnvironment();
         enterLobby();
         animate();
