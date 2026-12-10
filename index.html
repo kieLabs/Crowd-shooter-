@@ -94,7 +94,7 @@
         
         <!-- TOP HUD -->
         <div class="w-full pt-3 px-4 flex items-start justify-between relative">
-            <!-- Left: Audio Toggle & Weapon Badge -->
+            <!-- Left: Audio Toggle, Free Army Ad & Free Starting Gun Ad -->
             <div class="flex flex-col gap-2 pointer-events-auto">
                 <button id="btn-sound" class="w-11 h-11 rounded-2xl bg-slate-800/80 border-2 border-slate-600 text-white flex items-center justify-center shadow-lg active:scale-95 transition">
                     <svg id="icon-sound-on" class="w-6 h-6 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
@@ -104,6 +104,11 @@
                 <button id="btn-ad-squad" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-600 border-2 border-white text-white text-xs tracking-wider shadow-lg flex items-center gap-1 active:scale-95 transition">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6v12h16V6H4zm6 9V9l5 3-5 3z"/></svg>
                     <span class="text-stroke-sm">+2 ARMY</span>
+                </button>
+                <!-- Rewarded Ad Spot 2: Free Heavy Gun Boost for Level Start -->
+                <button id="btn-ad-gun" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-purple-500 to-indigo-700 border-2 border-white text-white text-xs tracking-wider shadow-lg flex items-center gap-1 active:scale-95 transition">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6v12h16V6H4zm6 9V9l5 3-5 3z"/></svg>
+                    <span id="ad-gun-label" class="text-stroke-sm">FREE GUN</span>
                 </button>
                 <div id="weapon-indicator" class="hidden px-2.5 py-1 rounded-xl bg-amber-500/90 border-2 border-white text-white text-xs tracking-wider shadow text-stroke-sm">
                     PISTOL
@@ -125,10 +130,17 @@
                 </div>
             </div>
 
-            <!-- Right: Coins Counter -->
-            <div class="flex items-center gap-1.5 bg-slate-900/85 border-2 border-amber-400/80 px-3 py-1.5 rounded-full shadow-lg">
-                <div class="w-6 h-6 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 border-2 border-amber-700 flex items-center justify-center text-amber-900 text-xs font-black shadow-inner">$</div>
-                <span id="hud-coins" class="text-white text-lg sm:text-xl tracking-wide text-stroke-sm">500</span>
+            <!-- Right: Coins Counter + Watch Ad for Free Coins Button -->
+            <div class="flex flex-col items-end gap-2 pointer-events-auto">
+                <div class="flex items-center gap-1.5 bg-slate-900/85 border-2 border-amber-400/80 px-3 py-1.5 rounded-full shadow-lg">
+                    <div class="w-6 h-6 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 border-2 border-amber-700 flex items-center justify-center text-amber-900 text-xs font-black shadow-inner">$</div>
+                    <span id="hud-coins" class="text-white text-lg sm:text-xl tracking-wide text-stroke-sm">500</span>
+                </div>
+                <!-- Rewarded Ad Spot 3: Instant Free Coins (Highlighted when coins run low) -->
+                <button id="btn-ad-coins" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-amber-400 to-orange-600 border-2 border-white text-white text-xs tracking-wider shadow-lg flex items-center gap-1 active:scale-95 transition">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6v12h16V6H4zm6 9V9l5 3-5 3z"/></svg>
+                    <span id="ad-coins-label" class="text-stroke-sm">+300 FREE</span>
+                </button>
             </div>
         </div>
 
@@ -189,7 +201,7 @@
                 </div>
             </div>
 
-            <!-- Bottom 3 Upgrade Cards: UNIT, DMG, COIN -->
+            <!-- Bottom 3 Upgrade Cards: UNIT, DMG, COIN (Automatically switch to FREE AD UPGRADE when coins are low!) -->
             <div class="w-full max-w-md mx-auto grid grid-cols-3 gap-2.5 sm:gap-3 pointer-events-auto">
                 
                 <!-- Card 1: UNIT Lv.X -->
@@ -204,9 +216,10 @@
                             <rect x="14" y="32" width="14" height="7" rx="2" fill="#334155" stroke="#1e293b" stroke-width="2"/>
                         </svg>
                     </div>
-                    <div class="w-full py-1 rounded-xl bg-blue-900/40 flex items-center justify-center gap-1">
+                    <div id="unit-cost-pill" class="w-full py-1 rounded-xl bg-blue-900/40 flex items-center justify-center gap-1">
+                        <svg id="unit-ad-icon" class="w-4 h-4 text-white hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6v12h16V6H4zm6 9V9l5 3-5 3z"/></svg>
                         <span id="unit-cost-text" class="text-white text-base sm:text-lg text-stroke-sm">100</span>
-                        <span class="w-4 h-4 rounded-full bg-amber-400 border border-amber-800 inline-block"></span>
+                        <span id="unit-coin-dot" class="w-4 h-4 rounded-full bg-amber-400 border border-amber-800 inline-block"></span>
                     </div>
                 </button>
 
@@ -221,9 +234,10 @@
                             <rect x="32" y="34" width="11" height="16" rx="3" fill="#64748b" stroke="#1e293b" stroke-width="2.5"/>
                         </svg>
                     </div>
-                    <div class="w-full py-1 rounded-xl bg-red-950/40 flex items-center justify-center gap-1">
+                    <div id="dmg-cost-pill" class="w-full py-1 rounded-xl bg-red-950/40 flex items-center justify-center gap-1">
+                        <svg id="dmg-ad-icon" class="w-4 h-4 text-white hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6v12h16V6H4zm6 9V9l5 3-5 3z"/></svg>
                         <span id="dmg-cost-text" class="text-white text-base sm:text-lg text-stroke-sm">100</span>
-                        <span class="w-4 h-4 rounded-full bg-amber-400 border border-amber-800 inline-block"></span>
+                        <span id="dmg-coin-dot" class="w-4 h-4 rounded-full bg-amber-400 border border-amber-800 inline-block"></span>
                     </div>
                 </button>
 
@@ -238,12 +252,42 @@
                             <path d="M16 18 L18 22 L22 24 L18 26 L16 30 L14 26 L10 24 L14 22 Z" fill="#ffffff"/>
                         </svg>
                     </div>
-                    <div class="w-full py-1 rounded-xl bg-amber-900/40 flex items-center justify-center gap-1">
+                    <div id="coin-cost-pill" class="w-full py-1 rounded-xl bg-amber-900/40 flex items-center justify-center gap-1">
+                        <svg id="coin-ad-icon" class="w-4 h-4 text-white hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6v12h16V6H4zm6 9V9l5 3-5 3z"/></svg>
                         <span id="coin-cost-text" class="text-white text-base sm:text-lg text-stroke-sm">100</span>
-                        <span class="w-4 h-4 rounded-full bg-amber-400 border border-amber-800 inline-block"></span>
+                        <span id="coin-coin-dot" class="w-4 h-4 rounded-full bg-amber-400 border border-amber-800 inline-block"></span>
                     </div>
                 </button>
 
+            </div>
+        </div>
+
+        <!-- OUT OF COINS / FREE POWER-UP POPUP MODAL -->
+        <div id="out-of-coins-modal" class="hidden fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center px-4 pointer-events-auto">
+            <div class="w-full max-w-sm rounded-3xl bg-gradient-to-b from-slate-800 to-slate-900 border-4 border-amber-400 p-5 shadow-2xl flex flex-col items-center text-center gap-4">
+                <div class="w-16 h-16 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 border-4 border-white flex items-center justify-center text-amber-900 text-3xl font-black shadow-lg animate-bounce">
+                    $
+                </div>
+                <div>
+                    <h3 class="text-white text-2xl sm:text-3xl tracking-wide text-stroke">OUT OF COINS!</h3>
+                    <p id="modal-coins-subtitle" class="text-amber-200 text-sm mt-1">Watch a quick ad to get Free Coins or Instant Free Power Upgrade!</p>
+                </div>
+
+                <!-- Option 1: Watch Ad for Free Coins -->
+                <button id="btn-modal-get-coins" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 border-4 border-white card-shadow text-white text-lg tracking-wider text-stroke flex items-center justify-center gap-2">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6v12h16V6H4zm6 9V9l5 3-5 3z"/></svg>
+                    <span id="modal-coins-btn-text">GET +400 COINS</span>
+                </button>
+
+                <!-- Option 2: Watch Ad for Direct Free Power Upgrade -->
+                <button id="btn-modal-free-upgrade" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 border-4 border-white card-shadow text-white text-lg tracking-wider text-stroke flex items-center justify-center gap-2">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6v12h16V6H4zm6 9V9l5 3-5 3z"/></svg>
+                    <span id="modal-upgrade-btn-text">FREE POWER UP</span>
+                </button>
+
+                <button id="btn-modal-close" class="text-slate-400 hover:text-white text-sm uppercase tracking-widest pt-1">
+                    NO THANKS
+                </button>
             </div>
         </div>
 
@@ -294,7 +338,7 @@
         </div>
 
         <!-- FAIL OVERLAY -->
-        <div id="fail-overlay" class="hidden fixed inset-0 z-20 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center gap-5 px-4 pointer-events-auto">
+        <div id="fail-overlay" class="hidden fixed inset-0 z-20 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center gap-4 px-4 pointer-events-auto">
             <div class="px-10 py-5 rounded-3xl bg-gradient-to-b from-rose-500 to-red-700 border-4 border-white shadow-2xl text-center">
                 <h2 class="text-white text-4xl sm:text-5xl text-stroke-lg">DEFEATED!</h2>
                 <p id="fail-reason-text" class="text-rose-100 text-base mt-2">Upgrade your units or weapon damage!</p>
@@ -304,13 +348,18 @@
                 <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6v12h16V6H4zm6 9V9l5 3-5 3z"/></svg>
                 <span>REVIVE (+15)</span>
             </button>
+            <!-- Rewarded Ad Spot on Fail: Watch Ad for Free Coins to Upgrade -->
+            <button id="btn-fail-coins-ad" class="w-64 py-3 rounded-2xl bg-gradient-to-b from-purple-500 to-indigo-600 border-4 border-white card-shadow text-white text-lg tracking-wider text-stroke flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6v12h16V6H4zm6 9V9l5 3-5 3z"/></svg>
+                <span id="fail-coins-ad-text">+400 COINS AD</span>
+            </button>
             <button id="btn-retry" class="w-64 py-3.5 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 border-4 border-white card-shadow text-white text-2xl tracking-wider text-stroke">
                 TRY AGAIN
             </button>
         </div>
 
         <!-- Floating Notification Toast -->
-        <div id="toast-msg" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-30 px-5 py-2 rounded-full bg-slate-900/90 border-2 border-amber-400 text-white text-sm tracking-wide shadow-xl">
+        <div id="toast-msg" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-40 px-5 py-2 rounded-full bg-slate-900/95 border-2 border-amber-400 text-white text-sm tracking-wide shadow-xl">
             Not enough coins!
         </div>
 
@@ -477,7 +526,10 @@
         idleMineCoins: 94,
         earnedLevelCoins: 0,
         bonusStartUnits: 0,
+        bonusStartGun: null,
         revivedThisLevel: false,
+        pendingUpgradeType: 'UNIT',
+        retryCount: 0,
         weaponType: 'PISTOL', // 'PISTOL' | 'SMG' | 'SHOTGUN' | 'PLASMA' | 'MINIGUN'
         weaponTimer: 0,
         screenShake: 0,
@@ -554,6 +606,10 @@
     function getStartingUnits() { return 2 + state.unitLevel + state.bonusStartUnits; }
     function getPlayerDamage() { return 1 + (state.dmgLevel - 1) * 0.65; }
     function getCoinMultiplier() { return 1 + (state.coinLevel - 1) * 0.25; }
+    function getAdCoinReward() {
+        const minUpgradeCost = Math.min(getUnitCost(), getDmgCost(), getCoinCost());
+        return Math.max(300, Math.round(minUpgradeCost * 1.25));
+    }
 
     // ==========================================
     // 3. THREE.JS SCENE, CAMERA & LIGHTING
@@ -1055,9 +1111,16 @@
         particles = [];
         endGoal = null;
 
-        state.weaponType = 'PISTOL';
-        state.weaponTimer = 0;
-        document.getElementById('weapon-indicator').classList.add('hidden');
+        state.weaponType = state.bonusStartGun || 'PISTOL';
+        state.weaponTimer = state.bonusStartGun ? 15.0 : 0;
+        const ind = document.getElementById('weapon-indicator');
+        if (state.bonusStartGun) {
+            ind.textContent = state.bonusStartGun;
+            ind.classList.remove('hidden');
+        } else {
+            ind.classList.add('hidden');
+        }
+        updateCrowdGunsVisual();
 
         // Unique, non-repeating long level generator (10 to 16 waves per level)
         const hpScale = Math.pow(1.18, levelNum - 1);
@@ -1554,7 +1617,26 @@
         el.textContent = msg;
         el.classList.remove('hidden');
         clearTimeout(el._timer);
-        el._timer = setTimeout(() => el.classList.add('hidden'), 1500);
+        el._timer = setTimeout(() => el.classList.add('hidden'), 1700);
+    }
+
+    function openOutOfCoinsModal(upgradeType) {
+        state.pendingUpgradeType = upgradeType;
+        const modal = document.getElementById('out-of-coins-modal');
+        const coinReward = getAdCoinReward();
+        document.getElementById('modal-coins-btn-text').textContent = `GET +${coinReward} COINS`;
+
+        const typeLabels = {
+            UNIT: `FREE UNIT Lv.${state.unitLevel + 1}`,
+            DMG: `FREE DMG Lv.${state.dmgLevel + 1}`,
+            COIN: `FREE COIN Lv.${state.coinLevel + 1}`
+        };
+        document.getElementById('modal-upgrade-btn-text').textContent = typeLabels[upgradeType] || 'FREE POWER UP';
+        modal.classList.remove('hidden');
+    }
+
+    function closeOutOfCoinsModal() {
+        document.getElementById('out-of-coins-modal').classList.add('hidden');
     }
 
     function updateLobbyUI() {
@@ -1564,9 +1646,42 @@
         document.getElementById('dmg-lv-text').textContent = `DMG Lv.${state.dmgLevel}`;
         document.getElementById('coin-lv-text').textContent = `COIN Lv.${state.coinLevel}`;
 
-        document.getElementById('unit-cost-text').textContent = getUnitCost();
-        document.getElementById('dmg-cost-text').textContent = getDmgCost();
-        document.getElementById('coin-cost-text').textContent = getCoinCost();
+        const uCost = getUnitCost();
+        const dCost = getDmgCost();
+        const cCost = getCoinCost();
+
+        // Update Top Free Coins Ad Button Reward & Pulse when out of coins
+        const adCoinsBtn = document.getElementById('btn-ad-coins');
+        const adCoinAmount = getAdCoinReward();
+        document.getElementById('ad-coins-label').textContent = `+${adCoinAmount} FREE`;
+        const lowestCost = Math.min(uCost, dCost, cCost);
+        if (state.coins < lowestCost) {
+            adCoinsBtn.classList.add('animate-pulse-scale');
+        } else {
+            adCoinsBtn.classList.remove('animate-pulse-scale');
+        }
+
+        // Update Free Starting Gun Ad Button
+        const adGunLabel = document.getElementById('ad-gun-label');
+        adGunLabel.textContent = state.bonusStartGun ? state.bonusStartGun : 'FREE GUN';
+
+        // Card 1: UNIT (Shows AD FREE icon when coins < cost)
+        const unitCanAfford = state.coins >= uCost;
+        document.getElementById('unit-cost-text').textContent = unitCanAfford ? uCost : 'FREE AD';
+        document.getElementById('unit-ad-icon').classList.toggle('hidden', unitCanAfford);
+        document.getElementById('unit-coin-dot').classList.toggle('hidden', !unitCanAfford);
+
+        // Card 2: DMG (Shows AD FREE icon when coins < cost)
+        const dmgCanAfford = state.coins >= dCost;
+        document.getElementById('dmg-cost-text').textContent = dmgCanAfford ? dCost : 'FREE AD';
+        document.getElementById('dmg-ad-icon').classList.toggle('hidden', dmgCanAfford);
+        document.getElementById('dmg-coin-dot').classList.toggle('hidden', !dmgCanAfford);
+
+        // Card 3: COIN (Shows AD FREE icon when coins < cost)
+        const coinCanAfford = state.coins >= cCost;
+        document.getElementById('coin-cost-text').textContent = coinCanAfford ? cCost : 'FREE AD';
+        document.getElementById('coin-ad-icon').classList.toggle('hidden', coinCanAfford);
+        document.getElementById('coin-coin-dot').classList.toggle('hidden', !coinCanAfford);
 
         const skin = SKINS[state.skinIndex];
         document.getElementById('skin-name-label').textContent = skin.name;
@@ -1589,6 +1704,7 @@
     function enterLobby() {
         state.mode = 'LOBBY';
         state.bonusStartUnits = 0;
+        state.bonusStartGun = null;
         state.revivedThisLevel = false;
         swarmCenter.set(0, 0, 5.2);
         targetSwarmX = 0;
@@ -1598,7 +1714,10 @@
         document.getElementById('boss-bar-container').classList.add('hidden');
         document.getElementById('victory-overlay').classList.add('hidden');
         document.getElementById('fail-overlay').classList.add('hidden');
+        closeOutOfCoinsModal();
         document.getElementById('btn-ad-squad').classList.remove('hidden');
+        document.getElementById('btn-ad-gun').classList.remove('hidden');
+        document.getElementById('btn-ad-coins').classList.remove('hidden');
         document.getElementById('btn-revive-ad').classList.remove('hidden');
 
         rebuildPlayerCrowd(getStartingUnits());
@@ -1615,6 +1734,8 @@
 
         document.getElementById('lobby-overlay').classList.add('hidden');
         document.getElementById('btn-ad-squad').classList.add('hidden');
+        document.getElementById('btn-ad-gun').classList.add('hidden');
+        document.getElementById('btn-ad-coins').classList.add('hidden');
         document.getElementById('gameplay-hud').classList.remove('hidden');
 
         // Show top boss progress bar
@@ -1643,6 +1764,7 @@
         sfx.fail();
 
         document.getElementById('fail-reason-text').textContent = reason;
+        document.getElementById('fail-coins-ad-text').textContent = `+${getAdCoinReward()} COINS AD`;
         document.getElementById('gameplay-hud').classList.add('hidden');
         document.getElementById('boss-bar-container').classList.add('hidden');
         document.getElementById('fail-overlay').classList.remove('hidden');
@@ -1655,7 +1777,15 @@
         state.idleMineCoins = Math.round((75 + state.level * 18) * getCoinMultiplier());
         saveProgress();
         sfx.coin();
-        enterLobby();
+
+        // Show Interstitial Ad every 2 completed levels when normal continue is pressed
+        if (multiplier === 1 && state.level % 2 === 1) {
+            adManager.showInterstitialAd('level_complete_next', () => {
+                enterLobby();
+            });
+        } else {
+            enterLobby();
+        }
     }
 
     function revivePlayerInLevel() {
@@ -1761,6 +1891,36 @@
         });
     });
 
+    document.getElementById('btn-ad-gun').addEventListener('click', () => {
+        if (state.mode !== 'LOBBY') return;
+        adManager.showRewardedAd('free_start_weapon_boost', () => {
+            const guns = ['SMG', 'SHOTGUN', 'PLASMA', 'MINIGUN'];
+            const currentIdx = guns.indexOf(state.bonusStartGun);
+            const nextGun = guns[Math.min(guns.length - 1, currentIdx + 1)];
+            state.bonusStartGun = nextGun;
+            state.weaponType = nextGun;
+            state.weaponTimer = 15.0;
+            sfx.upgrade();
+            updateCrowdGunsVisual();
+            const ind = document.getElementById('weapon-indicator');
+            ind.textContent = nextGun;
+            ind.classList.remove('hidden');
+            updateLobbyUI();
+            showToast(`Starting Gun: ${nextGun}!`);
+        });
+    });
+
+    document.getElementById('btn-ad-coins').addEventListener('click', () => {
+        adManager.showRewardedAd('free_lobby_coins', () => {
+            const reward = getAdCoinReward();
+            state.coins += reward;
+            saveProgress();
+            sfx.coin();
+            updateLobbyUI();
+            showToast(`+${reward} Free Coins Added!`);
+        });
+    });
+
     document.getElementById('btn-minecart').addEventListener('click', () => {
         if (state.idleMineCoins > 0) {
             state.coins += state.idleMineCoins;
@@ -1796,7 +1956,7 @@
             rebuildPlayerCrowd(getStartingUnits());
             updateLobbyUI();
         } else {
-            showToast('Not enough coins!');
+            openOutOfCoinsModal('UNIT');
         }
     });
 
@@ -1809,7 +1969,7 @@
             sfx.upgrade();
             updateLobbyUI();
         } else {
-            showToast('Not enough coins!');
+            openOutOfCoinsModal('DMG');
         }
     });
 
@@ -1822,8 +1982,46 @@
             sfx.upgrade();
             updateLobbyUI();
         } else {
-            showToast('Not enough coins!');
+            openOutOfCoinsModal('COIN');
         }
+    });
+
+    // Out of Coins Modal Listeners
+    document.getElementById('btn-modal-get-coins').addEventListener('click', () => {
+        adManager.showRewardedAd('out_of_coins_reward', () => {
+            const reward = getAdCoinReward();
+            state.coins += reward;
+            saveProgress();
+            sfx.coin();
+            updateLobbyUI();
+            closeOutOfCoinsModal();
+            showToast(`+${reward} Coins Received!`);
+        });
+    });
+
+    document.getElementById('btn-modal-free-upgrade').addEventListener('click', () => {
+        const type = state.pendingUpgradeType;
+        adManager.showRewardedAd(`free_power_upgrade_${type.toLowerCase()}`, () => {
+            if (type === 'UNIT') {
+                state.unitLevel++;
+                rebuildPlayerCrowd(getStartingUnits());
+                showToast(`UNIT Upgraded to Lv.${state.unitLevel}!`);
+            } else if (type === 'DMG') {
+                state.dmgLevel++;
+                showToast(`DMG Upgraded to Lv.${state.dmgLevel}!`);
+            } else if (type === 'COIN') {
+                state.coinLevel++;
+                showToast(`COIN Upgraded to Lv.${state.coinLevel}!`);
+            }
+            saveProgress();
+            sfx.upgrade();
+            updateLobbyUI();
+            closeOutOfCoinsModal();
+        });
+    });
+
+    document.getElementById('btn-modal-close').addEventListener('click', () => {
+        closeOutOfCoinsModal();
     });
 
     document.getElementById('btn-claim-bonus').addEventListener('click', () => {
@@ -1844,8 +2042,26 @@
         });
     });
 
+    document.getElementById('btn-fail-coins-ad').addEventListener('click', () => {
+        adManager.showRewardedAd('fail_screen_free_coins', () => {
+            const reward = getAdCoinReward();
+            state.coins += reward;
+            saveProgress();
+            sfx.coin();
+            showToast(`+${reward} Coins! Returning to Upgrade!`);
+            enterLobby();
+        });
+    });
+
     document.getElementById('btn-retry').addEventListener('click', () => {
-        enterLobby();
+        state.retryCount++;
+        if (state.retryCount % 2 === 0) {
+            adManager.showInterstitialAd('retry_level_ad', () => {
+                enterLobby();
+            });
+        } else {
+            enterLobby();
+        }
     });
 
     // ==========================================
