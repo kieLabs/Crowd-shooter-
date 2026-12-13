@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Crowd Shooter 3D</title>
-    <!-- Google AdSense & H5 Games Ad Placement API (Replace ca-pub-XXXXXXXXXXXXXXXX with your Publisher ID) -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+    <!-- Google AdSense & H5 Games Ad Placement API -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9391620714890483" crossorigin="anonymous"></script>
     <script>
         window.adsbygoogle = window.adsbygoogle || [];
         window.adBreak = window.adConfig = function(o) { adsbygoogle.push(o); };
@@ -153,7 +153,7 @@
         </div>
 
         <!-- START / LOBBY OVERLAY -->
-        <div id="lobby-overlay" class="flex-1 flex flex-col justify-between pb-5 px-3 sm:px-6">
+        <div id="lobby-overlay" class="flex-1 flex flex-col justify-between pb-4 px-3 sm:px-6">
             
             <!-- Middle Area: Skin Card on Left, Minecart Collect on Right, Tap to Continue -->
             <div class="relative flex-1 flex flex-col items-center justify-center">
@@ -191,14 +191,36 @@
                 </div>
 
                 <!-- Tap to Start Trigger Area -->
-                <div id="tap-start-zone" class="pointer-events-auto w-full h-56 flex items-end justify-center pb-4 cursor-pointer">
-                    <div class="animate-pulse-scale text-center bg-white/25 backdrop-blur-[2px] px-6 py-3 rounded-3xl border-2 border-white/60 shadow-lg">
+                <div id="tap-start-zone" class="pointer-events-auto w-full flex-1 min-h-[120px] max-h-52 flex items-end justify-center pb-3 cursor-pointer">
+                    <div class="animate-pulse-scale text-center bg-white/25 backdrop-blur-[2px] px-6 py-2.5 rounded-3xl border-2 border-white/60 shadow-lg">
                         <p class="text-slate-900 text-2xl sm:text-3xl tracking-wider drop-shadow-[0_2px_0_rgba(255,255,255,0.9)]">
                             TAP TO START
                         </p>
-                        <p class="text-slate-800 text-xs sm:text-sm tracking-widest mt-1">DRAG LEFT & RIGHT TO STEER</p>
+                        <p class="text-slate-800 text-xs sm:text-sm tracking-widest mt-0.5">DRAG LEFT & RIGHT TO STEER</p>
                     </div>
                 </div>
+            </div>
+
+            <!-- NEW: Daily Rewards + Timer Coins Strip (Zero Overlap Above Upgrade Cards) -->
+            <div class="w-full max-w-md mx-auto grid grid-cols-2 gap-2.5 mb-2.5 pointer-events-auto">
+                <!-- Daily Login Rewards Button -->
+                <button id="btn-daily-reward" class="relative py-2 px-3 rounded-2xl bg-gradient-to-b from-pink-500 to-rose-600 border-4 border-white card-shadow flex items-center justify-center gap-2 transition">
+                    <span id="daily-badge-dot" class="hidden absolute -top-2 -right-2 w-6 h-6 rounded-full bg-yellow-300 border-2 border-slate-900 text-slate-900 text-xs font-black flex items-center justify-center animate-bounce">!</span>
+                    <span class="text-xl leading-none">🎁</span>
+                    <div class="flex flex-col items-start leading-tight">
+                        <span class="text-white text-xs sm:text-sm tracking-wide text-stroke-sm">DAILY COINS</span>
+                        <span id="daily-btn-sub" class="text-yellow-200 text-[11px] font-black">CLAIM NOW</span>
+                    </div>
+                </button>
+
+                <!-- Timed Free Coins Button (Every 2 Minutes) -->
+                <button id="btn-timer-coins" class="relative py-2 px-3 rounded-2xl bg-gradient-to-b from-teal-400 to-emerald-600 border-4 border-white card-shadow flex items-center justify-center gap-2 transition">
+                    <span class="text-xl leading-none">⏱️</span>
+                    <div class="flex flex-col items-start leading-tight">
+                        <span id="timer-btn-title" class="text-white text-xs sm:text-sm tracking-wide text-stroke-sm">TIMER COINS</span>
+                        <span id="timer-btn-sub" class="text-yellow-200 text-[11px] font-black">CLAIM +250</span>
+                    </div>
+                </button>
             </div>
 
             <!-- Bottom 3 Upgrade Cards: UNIT, DMG, COIN (Automatically switch to FREE AD UPGRADE when coins are low!) -->
@@ -259,6 +281,34 @@
                     </div>
                 </button>
 
+            </div>
+        </div>
+
+        <!-- 7-DAY DAILY REWARDS MODAL -->
+        <div id="daily-reward-modal" class="hidden fixed inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center px-3 pointer-events-auto">
+            <div class="w-full max-w-sm rounded-3xl bg-gradient-to-b from-slate-800 to-slate-900 border-4 border-pink-400 p-4 shadow-2xl flex flex-col items-center text-center gap-3">
+                <div class="flex items-center justify-between w-full">
+                    <span id="daily-streak-badge" class="px-2.5 py-0.5 rounded-full bg-pink-500/30 border border-pink-400 text-pink-200 text-xs font-black tracking-wide">STREAK: 0/7</span>
+                    <button id="btn-daily-close" class="w-8 h-8 rounded-full bg-slate-700 hover:bg-slate-600 text-white font-black text-xl leading-none flex items-center justify-center">&times;</button>
+                </div>
+                <div>
+                    <h3 class="text-white text-2xl sm:text-3xl tracking-wide text-stroke">DAILY REWARDS</h3>
+                    <p id="daily-modal-subtitle" class="text-amber-200 text-xs mt-0.5">Come back daily to collect bigger coin bonuses!</p>
+                </div>
+
+                <!-- 7-Day Reward Grid -->
+                <div id="daily-days-grid" class="w-full grid grid-cols-3 gap-2"></div>
+
+                <!-- Direct Free Claim Button -->
+                <button id="btn-daily-claim" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 border-4 border-white card-shadow text-white text-lg tracking-wider text-stroke">
+                    CLAIM +300 COINS
+                </button>
+
+                <!-- Optional 2X Ad Claim Button -->
+                <button id="btn-daily-claim-2x" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 border-4 border-white card-shadow text-white text-sm tracking-wider text-stroke flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6v12h16V6H4zm6 9V9l5 3-5 3z"/></svg>
+                    <span id="daily-claim-2x-text">2X CLAIM (+600)</span>
+                </button>
             </div>
         </div>
 
@@ -359,7 +409,7 @@
         </div>
 
         <!-- Floating Notification Toast -->
-        <div id="toast-msg" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-40 px-5 py-2 rounded-full bg-slate-900/95 border-2 border-amber-400 text-white text-sm tracking-wide shadow-xl">
+        <div id="toast-msg" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-40 px-5 py-2 rounded-full bg-slate-900/95 border-2 border-amber-400 text-white text-sm tracking-wide shadow-xl whitespace-nowrap">
             Not enough coins!
         </div>
 
@@ -470,7 +520,7 @@
                             showToast('Watch full ad to claim reward!');
                         },
                         adBreakDone: (placementInfo) => {
-                            // Fallback when AdSense Auto Ads are still pending approval or offline
+                            // Fallback when AdSense H5 Ads are still pending approval or offline
                             if (!rewarded && placementInfo && placementInfo.breakStatus !== 'viewed' && placementInfo.breakStatus !== 'dismissed') {
                                 onRewardGranted();
                             }
@@ -505,7 +555,7 @@
     };
 
     // ==========================================
-    // 2. PERSISTENT GAME STATE & PROGRESSION
+    // 2. PERSISTENT GAME STATE, TIMER COINS & DAILY REWARDS
     // ==========================================
     const SKINS = [
         { name: 'BLUE', body: 0x38bdf8, helmet: 0x0284c7, shirt: 0xe0f2fe, css: '#38bdf8', helmetCss: '#0284c7' },
@@ -513,6 +563,9 @@
         { name: 'PURPLE', body: 0xc084fc, helmet: 0x7e22ce, shirt: 0xf3e8ff, css: '#c084fc', helmetCss: '#7e22ce' },
         { name: 'GOLD', body: 0xfacc15, helmet: 0xb45309, shirt: 0xfef9c3, css: '#facc15', helmetCss: '#b45309' }
     ];
+
+    const TIMER_COOLDOWN_MS = 2 * 60 * 1000; // 2 Minutes cooldown for Free Timer Coins
+    const DAILY_REWARDS = [300, 500, 800, 1200, 1800, 2500, 5000]; // 7-Day Streak Rewards
 
     const state = {
         mode: 'LOBBY', // 'LOBBY' | 'PLAYING' | 'CLIMAX' | 'VICTORY' | 'FAIL'
@@ -524,6 +577,9 @@
         skinIndex: 0,
         unlockedSkins: [0],
         idleMineCoins: 94,
+        nextTimerClaimAt: 0,
+        lastDailyClaimDate: '',
+        dailyStreak: 0,
         earnedLevelCoins: 0,
         bonusStartUnits: 0,
         bonusStartGun: null,
@@ -549,7 +605,10 @@
                 coinLevel: state.coinLevel,
                 skinIndex: state.skinIndex,
                 unlockedSkins: state.unlockedSkins,
-                idleMineCoins: state.idleMineCoins
+                idleMineCoins: state.idleMineCoins,
+                nextTimerClaimAt: state.nextTimerClaimAt,
+                lastDailyClaimDate: state.lastDailyClaimDate,
+                dailyStreak: state.dailyStreak
             };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         } catch (e) {
@@ -572,9 +631,59 @@
             }
             if (Array.isArray(data.unlockedSkins)) state.unlockedSkins = data.unlockedSkins;
             if (typeof data.idleMineCoins === 'number' && data.idleMineCoins >= 0) state.idleMineCoins = data.idleMineCoins;
+            if (typeof data.nextTimerClaimAt === 'number' && data.nextTimerClaimAt >= 0) state.nextTimerClaimAt = data.nextTimerClaimAt;
+            if (typeof data.lastDailyClaimDate === 'string') state.lastDailyClaimDate = data.lastDailyClaimDate;
+            if (typeof data.dailyStreak === 'number' && data.dailyStreak >= 0) state.dailyStreak = data.dailyStreak;
         } catch (e) {
             console.warn('LocalStorage load failed:', e);
         }
+    }
+
+    function getLocalDateKey(dateObj = new Date()) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function getYesterdayDateKey() {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        return getLocalDateKey(d);
+    }
+
+    function getEffectiveDailyState() {
+        const today = getLocalDateKey();
+        const yesterday = getYesterdayDateKey();
+        const claimedToday = state.lastDailyClaimDate === today;
+        let streak = state.dailyStreak || 0;
+
+        if (!claimedToday) {
+            if (state.lastDailyClaimDate !== yesterday) {
+                streak = 0; // Reset streak if missed a day
+            } else if (streak >= DAILY_REWARDS.length) {
+                streak = 0; // Start new 7-day cycle after Day 7
+            }
+        }
+
+        const dayIndex = claimedToday
+            ? Math.max(0, (streak - 1) % DAILY_REWARDS.length)
+            : streak % DAILY_REWARDS.length;
+
+        return {
+            today,
+            claimedToday,
+            streak,
+            dayIndex,
+            reward: DAILY_REWARDS[dayIndex]
+        };
+    }
+
+    function formatCountdown(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
     }
 
     function requestGameFullscreen() {
@@ -609,6 +718,10 @@
     function getAdCoinReward() {
         const minUpgradeCost = Math.min(getUnitCost(), getDmgCost(), getCoinCost());
         return Math.max(300, Math.round(minUpgradeCost * 1.25));
+    }
+    function getTimerCoinReward() {
+        const minUpgradeCost = Math.min(getUnitCost(), getDmgCost(), getCoinCost());
+        return Math.max(250, Math.round(minUpgradeCost * 0.85));
     }
 
     // ==========================================
@@ -1065,7 +1178,6 @@
     }
 
     function modifySquadCount(delta) {
-        const prev = totalSquadCount;
         totalSquadCount = Math.max(0, Math.round(totalSquadCount + delta));
         document.getElementById('hud-squad-count').textContent = totalSquadCount;
 
@@ -1148,12 +1260,10 @@
             const waveHpScale = hpScale * gunDifficultyMult;
 
             if (pattern === 0) {
-                // Shootable Minus Gate on one side + Heavy Enemy Horde on the other
                 const negStart = -Math.min(16, 2 + Math.floor(levelNum * 0.6 + nextRand() * 4));
                 createGate(-2.65 * sideFlip, zPos, 'ADD', negStart, true);
                 createEnemyWave(2.2 * sideFlip, zPos - 5, hordeSize, false, waveHpScale);
             } else if (pattern === 1) {
-                // Gun Upgrade Crate + Dual Shootable Gates (Minus vs Small Plus)
                 const nextTier = Math.min(availableGuns.length - 1, Math.floor((idx / waveCount) * availableGuns.length));
                 const dropGun = availableGuns[nextTier];
                 currentGunTier = Math.max(currentGunTier, nextTier);
@@ -1163,7 +1273,6 @@
                 createGate(2.7 * sideFlip, zPos, 'ADD', 1 + Math.floor(nextRand() * 2), true);
                 createBarrel(0, zPos - 7.5, Math.round(18 * waveHpScale), dropGun, false);
             } else if (pattern === 2) {
-                // Giant Red Brutes Squad + Bonus Gold Minecart
                 const bruteCount = Math.min(3, 1 + Math.floor((levelNum + currentGunTier + 1) / 3));
                 for (let b = 0; b < bruteCount; b++) {
                     const bx = bruteCount === 1 ? -2.0 * sideFlip : (-2.8 + b * 2.8);
@@ -1171,7 +1280,6 @@
                 }
                 createBarrel(2.9 * sideFlip, zPos - 3, Math.round(25 * waveHpScale), null, true);
             } else if (pattern === 3) {
-                // Heavy Weapon Crate followed by a Massive Red Army Ambush
                 const nextTier = Math.min(availableGuns.length - 1, Math.floor((idx / waveCount) * availableGuns.length) + (nextRand() > 0.6 ? 1 : 0));
                 const dropGun = availableGuns[nextTier];
                 currentGunTier = Math.max(currentGunTier, nextTier);
@@ -1180,12 +1288,10 @@
                 createGate(2.6 * sideFlip, zPos + 1.5, 'ADD', -Math.min(12, 3 + Math.floor(nextRand() * 5)), true);
                 createEnemyWave(0, zPos - 7.5, Math.min(75, Math.round(hordeSize * 1.25)), false, waveHpScale * 1.15);
             } else if (pattern === 4) {
-                // Tactical Gate Choice: x2 Multiplier behind Brutes vs Shootable Gate
                 createEnemyWave(-2.5 * sideFlip, zPos + 3, 1, true, waveHpScale);
                 createGate(-2.5 * sideFlip, zPos - 2.5, 'MUL', 2, false);
                 createGate(2.6 * sideFlip, zPos, 'ADD', -Math.min(15, 3 + Math.floor(levelNum * 0.5)), true);
             } else {
-                // Double Minus Barriers + Heavy Minigun/Plasma Crate + Giant Horde
                 const dropGun = currentGunTier >= 2 ? 'MINIGUN' : 'PLASMA';
                 currentGunTier = Math.max(currentGunTier, dropGun === 'MINIGUN' ? 3 : 2);
 
@@ -1199,7 +1305,7 @@
         // EVERY level ends with an escalating Enemy Boss!
         const goalZ = -24 - waveCount * waveSpacing - 16;
         const bossHp = 1500 + (levelNum - 1) * 500;
-        const bossVariant = levelNum % 3; // 0: Armored Fortress, 1: Purple Skull, 2: Titan Warlord
+        const bossVariant = levelNum % 3;
         createLevelBoss(goalZ, bossHp, bossVariant, levelNum);
     }
 
@@ -1208,7 +1314,6 @@
         const width = 4.2;
         const height = 2.65;
 
-        // 3D Metallic Posts with Base Pedestals & Glowing Top Beacons
         const postGeo = new THREE.CylinderGeometry(0.16, 0.18, height + 0.3, 12);
         const postMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
         const baseGeo = new THREE.CylinderGeometry(0.32, 0.36, 0.25, 12);
@@ -1232,7 +1337,6 @@
             group.add(post, base, cap);
         });
 
-        // Top & Bottom Energy Frame Bars
         const barGeo = new THREE.BoxGeometry(width, 0.16, 0.22);
         const topBar = new THREE.Mesh(barGeo, beaconMat);
         topBar.position.set(0, height - 0.12, 0);
@@ -1242,7 +1346,6 @@
         botBar.name = 'gateBotBar';
         group.add(topBar, botBar);
 
-        // Translucent Energy Glass Panel (Red when negative, Blue when >= 0)
         const panelMat = new THREE.MeshLambertMaterial({
             color: panelColor,
             transparent: true,
@@ -1252,7 +1355,6 @@
         panel.position.y = height / 2;
         group.add(panel);
 
-        // Label Sprite/Plane
         const labelStr = op === 'MUL' ? `x${value}` : (value >= 0 ? `+${value}` : `${value}`);
         const labelMat = new THREE.MeshBasicMaterial({
             map: createLabelTexture(labelStr),
@@ -1285,7 +1387,6 @@
         gate.labelPlane.material.map.dispose();
         gate.labelPlane.material.map = createLabelTexture(str);
 
-        // Dynamically switch gate barrier, top/bottom rails & beacons from Red (-) to Blue (+)
         const isNegative = (gate.op === 'ADD' && gate.value < 0);
         const col = isNegative ? 0xef4444 : 0x3b82f6;
         gate.panel.material.color.setHex(col);
@@ -1307,7 +1408,7 @@
         for (let i = 0; i < count; i++) {
             const scale = isBrute ? 2.35 : 0.95;
             const mesh = createSoldierMesh(true, scale);
-            mesh.rotation.y = Math.PI; // Face toward player
+            mesh.rotation.y = Math.PI;
 
             const row = Math.floor(i / cols);
             const col = i % cols;
@@ -1366,7 +1467,6 @@
                 group.add(w);
             });
         } else {
-            // Detailed 3D Reinforced Supply Crate with Iron Corner Brackets
             const crateMesh = new THREE.Mesh(
                 new THREE.BoxGeometry(1.85, 1.75, 1.85),
                 new THREE.MeshLambertMaterial({ color: 0xd97706 })
@@ -1384,7 +1484,6 @@
             group.add(crateMesh, topCap, botCap, crossBar);
         }
 
-        // HP Number Label on Front
         const labelMat = new THREE.MeshBasicMaterial({
             map: createLabelTexture(`${hp}`),
             transparent: true
@@ -1393,7 +1492,6 @@
         labelPlane.position.set(0, 0.95, 1.15);
         group.add(labelPlane);
 
-        // Floating 3D Gun Model above crate (scales from small SMG to massive Minigun)
         let weaponMesh = null;
         if (weaponDrop) {
             const tier = WEAPON_TIERS[weaponDrop] || WEAPON_TIERS.SMG;
@@ -1467,7 +1565,6 @@
         let labelZ = 3.8;
 
         if (variant === 1) {
-            // Giant Purple Skull Boss
             bossName = `SKULL BOSS LVL ${levelNum}`;
             const purpleMat = new THREE.MeshLambertMaterial({ color: 0x9333ea });
             const darkMat = new THREE.MeshLambertMaterial({ color: 0x1e1b4b });
@@ -1489,7 +1586,6 @@
             jaw.position.set(0, 1.2, 1.2);
             group.add(jaw);
         } else if (variant === 2) {
-            // Giant Crimson Warlord Titan
             bossName = `TITAN BOSS LVL ${levelNum}`;
             const titan = createSoldierMesh(true, 5.2);
             titan.rotation.y = Math.PI;
@@ -1505,7 +1601,6 @@
             labelY = 3.2;
             labelZ = 2.6;
         } else {
-            // Armored Dreadnought Siege Fortress
             bossName = `FORTRESS BOSS LVL ${levelNum}`;
             const armorMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
             const redCoreMat = new THREE.MeshLambertMaterial({ color: 0xef4444 });
@@ -1531,7 +1626,6 @@
             labelZ = 2.5;
         }
 
-        // Floating HP Number
         const labelMat = new THREE.MeshBasicMaterial({
             map: createLabelTexture(`${maxHp}`),
             transparent: true
@@ -1610,14 +1704,148 @@
     }
 
     // ==========================================
-    // 8. UI STATE SYNC & FLOW CONTROLS
+    // 8. UI STATE SYNC, TIMER COINS & DAILY REWARDS
     // ==========================================
     function showToast(msg) {
         const el = document.getElementById('toast-msg');
         el.textContent = msg;
         el.classList.remove('hidden');
         clearTimeout(el._timer);
-        el._timer = setTimeout(() => el.classList.add('hidden'), 1700);
+        el._timer = setTimeout(() => el.classList.add('hidden'), 1900);
+    }
+
+    function updateTimerAndDailyUI() {
+        // 1. Timed Free Coins Button
+        const timerBtn = document.getElementById('btn-timer-coins');
+        const timerTitle = document.getElementById('timer-btn-title');
+        const timerSub = document.getElementById('timer-btn-sub');
+        const remaining = state.nextTimerClaimAt - Date.now();
+        const timerReward = getTimerCoinReward();
+
+        if (remaining <= 0) {
+            timerTitle.textContent = 'TIMER COINS';
+            timerSub.textContent = `CLAIM +${timerReward}`;
+            timerBtn.classList.remove('opacity-75', 'from-slate-500', 'to-slate-700');
+            timerBtn.classList.add('from-teal-400', 'to-emerald-600', 'animate-pulse-scale');
+        } else {
+            timerTitle.textContent = `WAIT ${formatCountdown(remaining)}`;
+            timerSub.textContent = `+${timerReward} SOON`;
+            timerBtn.classList.remove('from-teal-400', 'to-emerald-600', 'animate-pulse-scale');
+            timerBtn.classList.add('from-slate-500', 'to-slate-700', 'opacity-75');
+        }
+
+        // 2. Daily Rewards Button
+        const dailyInfo = getEffectiveDailyState();
+        const dailyBtn = document.getElementById('btn-daily-reward');
+        const dailySub = document.getElementById('daily-btn-sub');
+        const dailyBadge = document.getElementById('daily-badge-dot');
+
+        if (!dailyInfo.claimedToday) {
+            dailySub.textContent = `DAY ${dailyInfo.dayIndex + 1}: +${dailyInfo.reward}`;
+            dailyBadge.classList.remove('hidden');
+            dailyBtn.classList.add('animate-pulse-scale');
+        } else {
+            dailySub.textContent = `CLAIMED ✓ (${dailyInfo.streak}/7)`;
+            dailyBadge.classList.add('hidden');
+            dailyBtn.classList.remove('animate-pulse-scale');
+        }
+    }
+
+    function claimTimerCoins() {
+        const remaining = state.nextTimerClaimAt - Date.now();
+        if (remaining > 0) {
+            showToast(`Next free coins in ${formatCountdown(remaining)}!`);
+            return;
+        }
+        const reward = getTimerCoinReward();
+        state.coins += reward;
+        state.nextTimerClaimAt = Date.now() + TIMER_COOLDOWN_MS;
+        saveProgress();
+        sfx.coin();
+        updateLobbyUI();
+        showToast(`+${reward} Timer Coins Collected!`);
+    }
+
+    function renderDailyRewardModal() {
+        const info = getEffectiveDailyState();
+        const grid = document.getElementById('daily-days-grid');
+        grid.innerHTML = '';
+
+        document.getElementById('daily-streak-badge').textContent = `STREAK: ${info.streak}/7`;
+        document.getElementById('daily-modal-subtitle').textContent = info.claimedToday
+            ? 'Today’s reward claimed! Come back tomorrow for the next day.'
+            : `Claim your Day ${info.dayIndex + 1} coin reward right now!`;
+
+        DAILY_REWARDS.forEach((amount, idx) => {
+            const isDay7 = idx === 6;
+            const isPastClaimed = info.claimedToday ? idx <= info.dayIndex : idx < info.dayIndex;
+            const isTodayActive = !info.claimedToday && idx === info.dayIndex;
+
+            const card = document.createElement('div');
+            card.className = [
+                'rounded-2xl p-2 border-2 flex flex-col items-center justify-center relative transition',
+                isDay7 ? 'col-span-3 py-2.5 flex-row gap-3' : '',
+                isTodayActive
+                    ? 'bg-gradient-to-b from-amber-400 to-orange-500 border-white shadow-lg scale-[1.03]'
+                    : isPastClaimed
+                        ? 'bg-emerald-900/60 border-emerald-400/70 opacity-85'
+                        : 'bg-slate-800/90 border-slate-600'
+            ].join(' ');
+
+            card.innerHTML = `
+                <span class="text-[11px] font-black tracking-wide ${isTodayActive ? 'text-slate-900' : 'text-slate-300'}">DAY ${idx + 1}${isDay7 ? ' ★ JACKPOT' : ''}</span>
+                <div class="flex items-center gap-1 my-0.5">
+                    <span class="text-white text-base sm:text-lg text-stroke-sm">+${amount}</span>
+                    <span class="w-4 h-4 rounded-full bg-amber-400 border border-amber-800 inline-flex items-center justify-center text-[9px] text-amber-950 font-black">$</span>
+                </div>
+                <span class="text-[10px] font-black ${isPastClaimed ? 'text-emerald-300' : isTodayActive ? 'text-white' : 'text-slate-400'}">
+                    ${isPastClaimed ? 'CLAIMED ✓' : isTodayActive ? 'READY!' : 'LOCKED'}
+                </span>
+            `;
+            grid.appendChild(card);
+        });
+
+        const claimBtn = document.getElementById('btn-daily-claim');
+        const claim2xBtn = document.getElementById('btn-daily-claim-2x');
+
+        if (info.claimedToday) {
+            claimBtn.textContent = 'COME BACK TOMORROW';
+            claimBtn.disabled = true;
+            claimBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            claim2xBtn.classList.add('hidden');
+        } else {
+            claimBtn.textContent = `CLAIM +${info.reward} COINS`;
+            claimBtn.disabled = false;
+            claimBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            claim2xBtn.classList.remove('hidden');
+            document.getElementById('daily-claim-2x-text').textContent = `2X CLAIM (+${info.reward * 2})`;
+        }
+    }
+
+    function openDailyRewardModal() {
+        renderDailyRewardModal();
+        document.getElementById('daily-reward-modal').classList.remove('hidden');
+    }
+
+    function closeDailyRewardModal() {
+        document.getElementById('daily-reward-modal').classList.add('hidden');
+    }
+
+    function claimDailyReward(multiplier = 1) {
+        const info = getEffectiveDailyState();
+        if (info.claimedToday) {
+            showToast('Today’s daily reward already claimed!');
+            return;
+        }
+        const totalCoins = info.reward * multiplier;
+        state.coins += totalCoins;
+        state.lastDailyClaimDate = info.today;
+        state.dailyStreak = info.dayIndex + 1;
+        saveProgress();
+        sfx.victory();
+        updateLobbyUI();
+        renderDailyRewardModal();
+        showToast(`Day ${state.dailyStreak} Reward: +${totalCoins} Coins!`);
     }
 
     function openOutOfCoinsModal(upgradeType) {
@@ -1699,6 +1927,8 @@
             mineBtn.classList.add('hidden');
             mineAdBtn.classList.add('hidden');
         }
+
+        updateTimerAndDailyUI();
     }
 
     function enterLobby() {
@@ -1715,6 +1945,7 @@
         document.getElementById('victory-overlay').classList.add('hidden');
         document.getElementById('fail-overlay').classList.add('hidden');
         closeOutOfCoinsModal();
+        closeDailyRewardModal();
         document.getElementById('btn-ad-squad').classList.remove('hidden');
         document.getElementById('btn-ad-gun').classList.remove('hidden');
         document.getElementById('btn-ad-coins').classList.remove('hidden');
@@ -1738,7 +1969,6 @@
         document.getElementById('btn-ad-coins').classList.add('hidden');
         document.getElementById('gameplay-hud').classList.remove('hidden');
 
-        // Show top boss progress bar
         const barContainer = document.getElementById('boss-bar-container');
         barContainer.classList.remove('hidden');
         document.getElementById('boss-bar-fill').style.width = '100%';
@@ -1778,7 +2008,6 @@
         saveProgress();
         sfx.coin();
 
-        // Show Interstitial Ad every 2 completed levels when normal continue is pressed
         if (multiplier === 1 && state.level % 2 === 1) {
             adManager.showInterstitialAd('level_complete_next', () => {
                 enterLobby();
@@ -1796,7 +2025,6 @@
         document.getElementById('boss-bar-container').classList.remove('hidden');
         document.getElementById('btn-revive-ad').classList.add('hidden');
 
-        // Clear nearby enemies around swarmCenter so player has breathing room
         for (const wave of enemySquads) {
             for (let i = wave.units.length - 1; i >= 0; i--) {
                 const eu = wave.units[i];
@@ -1849,7 +2077,6 @@
     }, { passive: true });
     window.addEventListener('touchend', handlePointerUp);
 
-    // Trigger Fullscreen automatically on first user interaction when game post opens
     const autoFullscreenOnInteract = () => {
         requestGameFullscreen();
     };
@@ -1865,6 +2092,31 @@
         sfx.enabled = !sfx.enabled;
         document.getElementById('icon-sound-on').classList.toggle('hidden', !sfx.enabled);
         document.getElementById('icon-sound-off').classList.toggle('hidden', sfx.enabled);
+    });
+
+    // NEW: Timer Coins & Daily Rewards Button Listeners
+    document.getElementById('btn-timer-coins').addEventListener('click', () => {
+        sfx.init();
+        claimTimerCoins();
+    });
+
+    document.getElementById('btn-daily-reward').addEventListener('click', () => {
+        sfx.init();
+        openDailyRewardModal();
+    });
+
+    document.getElementById('btn-daily-close').addEventListener('click', () => {
+        closeDailyRewardModal();
+    });
+
+    document.getElementById('btn-daily-claim').addEventListener('click', () => {
+        claimDailyReward(1);
+    });
+
+    document.getElementById('btn-daily-claim-2x').addEventListener('click', () => {
+        adManager.showRewardedAd('daily_reward_2x_bonus', () => {
+            claimDailyReward(2);
+        });
     });
 
     document.getElementById('btn-skin').addEventListener('click', () => {
@@ -2090,7 +2342,7 @@
         // Victory Oscillating Multiplier Needle
         if (state.mode === 'VICTORY') {
             state.needlePhase += dt * 3.4;
-            const norm = (Math.sin(state.needlePhase) + 1) / 2; // 0 to 1
+            const norm = (Math.sin(state.needlePhase) + 1) / 2;
             const needle = document.getElementById('multiplier-needle');
             if (needle) needle.style.left = `${10 + norm * 80}%`;
 
@@ -2131,7 +2383,7 @@
             }
         }
 
-        // Forward movement speed (10% reduced for smoother tactical aiming & shooting)
+        // Forward movement speed
         const forwardSpeed = state.mode === 'CLIMAX' ? 2.85 : 7.9;
         swarmCenter.z -= forwardSpeed * dt;
         swarmCenter.x += (targetSwarmX - swarmCenter.x) * Math.min(1, dt * 12);
@@ -2145,7 +2397,6 @@
             let desiredX = swarmCenter.x + Math.cos(angle) * r;
             let desiredZ = swarmCenter.z + Math.sin(angle) * r * 0.72;
 
-            // Soft-body separation force against nearby squadmates
             for (let j = Math.max(0, i - 6); j < i; j++) {
                 const other = playerUnits[j];
                 const dx = u.mesh.position.x - other.mesh.position.x;
@@ -2182,7 +2433,7 @@
 
             let hit = false;
 
-            // 1. Bullet vs Shootable Gates (1-to-1 balanced bullet hit counter: fewer hits required per +1, not overly fast)
+            // 1. Bullet vs Shootable Gates
             for (const g of gates) {
                 if (!g.triggered && g.shootable && Math.abs(b.mesh.position.z - g.z) < 0.7 && Math.abs(b.mesh.position.x - g.x) < g.width * 0.48) {
                     hit = true;
@@ -2234,7 +2485,7 @@
                 }
             }
 
-            // 3. Bullet vs Red Enemies (with Knockback & Hit Flash Physics)
+            // 3. Bullet vs Red Enemies
             if (!hit) {
                 for (const wave of enemySquads) {
                     for (let uIdx = wave.units.length - 1; uIdx >= 0; uIdx--) {
@@ -2243,7 +2494,6 @@
                             hit = true;
                             eu.hp -= b.dmg;
                             eu.hitFlash = 0.08;
-                            // Subtle knockback impulse from bullet impact
                             eu.z -= wave.isBrute ? 0.08 : 0.24;
                             eu.mesh.position.z = eu.z;
                             sfx.hitEnemy();
@@ -2300,7 +2550,7 @@
             state.mode = 'CLIMAX';
         }
 
-        // Check Crowd Passing Through Multiplier/Adder Gates (Including Minus-to-Plus Gates!)
+        // Check Crowd Passing Through Multiplier/Adder Gates
         for (const g of gates) {
             if (!g.triggered && Math.abs(swarmCenter.z - g.z) < 1.1 && Math.abs(swarmCenter.x - g.x) < g.width * 0.55) {
                 g.triggered = true;
@@ -2322,7 +2572,6 @@
             for (let uIdx = wave.units.length - 1; uIdx >= 0; uIdx--) {
                 const eu = wave.units[uIdx];
 
-                // Hit flash scale feedback
                 if (eu.hitFlash > 0) {
                     eu.hitFlash -= dt;
                     const baseS = wave.isBrute ? 2.35 : 0.95;
@@ -2331,7 +2580,6 @@
                     eu.mesh.scale.setScalar(wave.isBrute ? 2.35 : 0.95);
                 }
 
-                // Enemies detect player crowd ahead and steer slightly toward them while marching
                 if (eu.z - swarmCenter.z > -24) {
                     const marchSpeed = wave.isBrute ? 2.15 : 3.75;
                     eu.z += marchSpeed * dt;
@@ -2344,14 +2592,12 @@
                     animateSoldierLimbs(eu.mesh, elapsed * (wave.isBrute ? 9 : 15) + uIdx);
                 }
 
-                // GAME OVER RULE: If an enemy slips past the heroes' backline, trigger defeat!
                 if (eu.z > backlineZ) {
                     spawnBurstParticles(new THREE.Vector3(eu.x, 0.8, eu.z), 0xef4444, 24);
                     triggerFail('Enemy slipped behind your army! Shoot both lanes!');
                     return;
                 }
 
-                // Individual Hero vs Enemy 1-to-1 Collision Physics
                 let collided = false;
                 for (let pIdx = playerUnits.length - 1; pIdx >= 0; pIdx--) {
                     const pu = playerUnits[pIdx];
@@ -2409,6 +2655,13 @@
         updateSimulation(dt, now / 1000);
         renderer.render(scene, camera);
     }
+
+    // Live 1-Second Tick for Timer Coins Countdown
+    setInterval(() => {
+        if (state.mode === 'LOBBY') {
+            updateTimerAndDailyUI();
+        }
+    }, 1000);
 
     // Handle Responsive Resize
     window.addEventListener('resize', () => {
